@@ -69,10 +69,29 @@ export const sessions = {
 
 // ----------------------------------------------------------------- quotas ----
 
-function bar(label, w, fullAt) {
+/**
+ * Where a limit window is heading. `elapsed` = share of the window gone (0–100),
+ * `projected` = usage at reset if the current pace holds (capped at 100). Pure.
+ */
+export function quotaPace(w, fullAt, windowMs, now = Date.now()) {
+  if (!w?.resetsAt || !windowMs) return null;
+  const left = Math.max(0, w.resetsAt - now);
+  const elapsed = Math.max(0, Math.min(100, 100 * (1 - left / windowMs)));
+  const used = Math.max(0, Math.min(100, w.used));
+  let projected = null;
+  if (fullAt && fullAt > now) projected = used + ((100 - used) * left) / (fullAt - now);
+  else if (elapsed > 2) projected = (used * 100) / elapsed;
+  return { elapsed, projected: projected === null ? null : Math.max(used, Math.min(100, projected)) };
+}
+
+function bar(label, w, fullAt, windowMs) {
   if (!w) return `<div class="quota-row muted">${label}: not reported yet</div>`;
   const pct = Math.max(0, Math.min(100, w.used));
-  return `<div class="quota-row" data-level="${level(pct)}"><div class="kv"><span class="k">${label}</span><span class="v">${Math.round(pct)}%</span></div><div class="minibar"><i style="width:${pct}%"></i></div><div class="muted quota-sub">${w.resetsAt ? `resets in ${until(w.resetsAt)}` : ""}${fullAt ? ` · at this pace full in ${until(fullAt)}` : ""}</div></div>`;
+  const pace = quotaPace(w, fullAt, windowMs);
+  const proj = pace?.projected !== null && pace?.projected !== undefined && pace.projected > pct + 1 ? `<b class="q-proj" style="left:${pct}%;width:${pace.projected - pct}%"></b>` : "";
+  const mark = pace ? `<s class="q-mark" style="left:${pace.elapsed}%"></s>` : "";
+  const paceText = fullAt ? ` · at this pace full in ${until(fullAt)}` : pace?.projected ? ` · ~${Math.round(pace.projected)}% at this pace` : "";
+  return `<div class="quota-row" data-level="${level(pct)}"><div class="kv"><span class="k">${label}</span><span class="v">${Math.round(pct)}%</span></div><div class="minibar q-bar"><i style="width:${pct}%"></i>${proj}${mark}</div><div class="muted quota-sub">${w.resetsAt ? `resets in ${until(w.resetsAt)}` : ""}${paceText}</div></div>`;
 }
 
 export const aiquota = {
@@ -90,7 +109,7 @@ export const aiquota = {
       if (!l || (!l.five && !l.week))
         return (el.innerHTML = `<div class="w-title">${name} limits</div><div class="muted">${which === "claude" ? "Turn on the Claude Code link in the editor (Settings › AI & code). Limits appear after your next message in Claude Code." : "Appear after Codex's next reply."}</div>`);
       const stale = l.at && Date.now() - l.at > 10 * 60_000 ? `<div class="muted quota-sub">as of ${new Date(l.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>` : "";
-      el.innerHTML = `<div class="w-title">${name} limits</div>${bar("5-hour", l.five, l.fiveFullAt)}${bar("Weekly", l.week, l.weekFullAt)}${stale}`;
+      el.innerHTML = `<div class="w-head"><div class="w-title">${name} limits</div><span class="muted w-meta" title="The tick marks how much of the window has passed">| = time gone</span></div>${bar("5-hour", l.five, l.fiveFullAt, 5 * 3600_000)}${bar("Weekly", l.week, l.weekFullAt, 7 * 86400_000)}${stale}`;
     });
   },
 };
