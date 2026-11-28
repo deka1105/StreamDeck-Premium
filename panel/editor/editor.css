@@ -183,3 +183,4 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .examples { background: rgba(0, 0, 0, 0.3); font-family: var(--mono); }
 .preset { font-weight: 500; }
 .preset.on { outline-color: var(--select); }
+header h1, header button { white-space: nowrap; }
