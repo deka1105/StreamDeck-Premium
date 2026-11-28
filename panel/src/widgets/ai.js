@@ -1,4 +1,6 @@
 import { t } from "../i18n.js";
+import { attachOrb, orbKind } from "../orb.js";
+import { icon } from "../icons.js";
 // Stage 9 widgets: coding-agent sessions, plan limits, token use, waiting
 // alerts, GitHub contributions and pull requests. The host sends only ids,
 // project folder names, models, counts and timestamps — never prompt text.
@@ -36,17 +38,22 @@ export const sessions = {
       const waiting = new Map((alerts?.alerts ?? []).map((a) => [a.session, a]));
       const prompts = new Set((alerts?.prompts ?? []).map((p) => p.session));
       const list = ai?.sessions ?? [];
-      el.innerHTML = `<div class="w-title">Agent sessions <span class="muted">${list.length || ""}</span></div><div class="list">${
+      const stateOf = (s) => (prompts.has(s.id) ? "permission" : waiting.get(s.id)?.kind ?? s.status);
+      const nWork = list.filter((s) => stateOf(s) === "working").length;
+      const nWait = list.filter((s) => ["permission", "input", "question"].includes(stateOf(s))).length;
+      const meta = [nWork && `${nWork} working`, nWait && `${nWait} waiting`].filter(Boolean).join(" · ");
+      el.innerHTML = `<div class="w-head"><div class="w-title">Agent sessions</div><span class="muted w-meta">${meta}</span></div><div class="list">${
         list.length
           ? list
               .map((s) => {
-                const state = prompts.has(s.id) ? "permission" : waiting.get(s.id)?.kind ?? s.status;
+                const state = stateOf(s);
                 const label = { working: "Working", idle: "Idle", permission: "Needs permission", input: "Waiting for you", finished: "Finished", question: "Has a question" }[state] ?? state;
-                return `<button class="sess-row" data-id="${esc(s.id)}" data-state="${esc(state)}"><i class="sess-dot"></i><span class="grow"><b>${esc(s.project || "—")}</b><span class="muted"> ${s.agent === "codex" ? "Codex" : "Claude"} · ${esc(shortModel(s.model))}</span></span><span class="sess-state">${label}</span><span class="muted sess-tok">${tokens((s.tokens?.input ?? 0) + (s.tokens?.output ?? 0))}</span></button>`;
+                return `<button class="sess-row" data-id="${esc(s.id)}" data-state="${esc(state)}"><canvas class="sess-orb" data-kind="${orbKind(state)}"></canvas><span class="grow"><b>${esc(s.project || "—")}</b><span class="muted"> ${s.agent === "codex" ? "Codex" : "Claude"} · ${esc(shortModel(s.model))}</span></span><span class="sess-state">${label}</span><span class="muted sess-tok">${tokens((s.tokens?.input ?? 0) + (s.tokens?.output ?? 0))}</span></button>`;
               })
               .join("")
           : `<div class="muted">No Claude Code or Codex sessions running.</div>`
       }</div>`;
+      el.querySelectorAll(".sess-orb").forEach((c) => attachOrb(c, c.dataset.kind));
     };
     ctx.subscribe("ai", (d) => ((ai = d), draw()));
     ctx.subscribe("alerts", (d) => ((alerts = d), draw()));
@@ -114,12 +121,28 @@ export const agentalerts = {
   needs: () => ["alerts"],
   mount(el, ctx) {
     el.classList.add("w-alerts");
+    el.addEventListener("click", async (e) => {
+      const allow = e.target.closest(".al-allow");
+      const open = e.target.closest(".al-open");
+      if (allow) {
+        allow.disabled = true;
+        await ctx.request("agent.answer", { id: allow.dataset.id, decision: "allow" }).catch(() => {});
+      } else if (open) {
+        await ctx.request("agent.dismiss", { session: open.dataset.session }).catch(() => {});
+        const r = await ctx.request("agent.focus", { id: open.dataset.session }).catch(() => ({ ok: false }));
+        open.dataset.result = r?.ok ? "ok" : "fail";
+      }
+    });
     ctx.subscribe("alerts", (d) => {
       const items = [...(d?.prompts ?? []).map((p) => ({ ...p, kind: "permission", message: `${p.tool}: ${p.detail}` })), ...(d?.alerts ?? [])];
       el.dataset.on = items.length ? "1" : "";
+      const top = items[0];
       el.innerHTML = items.length
-        ? `<div class="w-title">Waiting for you · ${items.length}</div><div class="list">${items.map((a) => `<div class="note-row" data-level="${a.kind === "permission" ? "warn" : "info"}"><b>${esc(a.project || "Claude Code")}</b><span>${esc(a.message)}</span><span class="muted">${ago(a.at)}</span></div>`).join("")}</div>`
-        : `<div class="w-title">Waiting for you</div><div class="muted alerts-clear">✓ Nothing is waiting.</div>`;
+        ? `<div class="w-head"><div class="w-title al-title"><i class="al-led"></i>Waiting for you</div><span class="muted w-meta">${ago(top.at)}</span></div>`
+          + `<div class="al-proj">${esc(top.project || "Claude Code")}</div><div class="muted al-msg">${esc(top.message)}</div>`
+          + `<div class="al-actions">${top.kind === "permission" && top.id ? `<button class="tbtn primary al-allow" data-id="${esc(top.id)}">${t("prompt.allow")}</button>` : ""}${top.session ? `<button class="tbtn al-open" data-session="${esc(top.session)}">Open terminal</button>` : ""}${items.length > 1 ? `<span class="muted al-more">+${items.length - 1} more</span>` : ""}</div>`
+          + `<div class="list">${items.slice(1).map((a) => `<div class="note-row" data-level="${a.kind === "permission" ? "warn" : "info"}"><b>${esc(a.project || "Claude Code")}</b><span>${esc(a.message)}</span><span class="muted">${ago(a.at)}</span></div>`).join("")}</div>`
+        : `<div class="w-title">Waiting for you</div><div class="muted alerts-clear">Nothing is waiting</div>`;
     });
   },
 };
@@ -137,7 +160,7 @@ export const contributions = {
       const days = g.days.slice(-ctx.options.weeks * 7);
       const max = Math.max(1, ...days.map((d) => d.count));
       const lvl = (n) => (n === 0 ? 0 : Math.ceil((n / max) * 4));
-      el.innerHTML = `<div class="w-title">${esc(g.login)} · ${g.total} contributions this year · 🔥 ${g.streak}-day streak</div><div class="contrib-grid" style="--weeks:${Math.ceil(days.length / 7)}">${days.map((d) => `<i data-l="${lvl(d.count)}" title="${esc(d.date)}: ${d.count}"></i>`).join("")}</div><div class="muted contrib-kinds">${g.kinds.commits} commits · ${g.kinds.prs} PRs · ${g.kinds.reviews} reviews · ${g.kinds.issues} issues</div>`;
+      el.innerHTML = `<div class="w-head"><div class="w-title">Contributions · ${esc(g.login)}</div><span class="muted w-meta">${g.total.toLocaleString()} this year${g.streak ? ` · ${g.streak}-day streak` : ""}</span></div><div class="contrib-grid" style="--weeks:${Math.ceil(days.length / 7)}">${days.map((d) => `<i data-l="${lvl(d.count)}" title="${esc(d.date)}: ${d.count}"></i>`).join("")}</div><div class="muted contrib-kinds">${g.kinds.commits} commits · ${g.kinds.prs} PRs · ${g.kinds.reviews} reviews · ${g.kinds.issues} issues</div>`;
     });
   },
 };
@@ -150,11 +173,11 @@ export const prs = {
     el.classList.add("w-list", "w-prs");
     ctx.subscribe("github", (g) => {
       if (!g || g.error) return (el.innerHTML = `<div class="w-title">Pull requests</div><div class="muted">${esc(g?.error ?? "Loading…")}</div>`);
-      const icon = { passing: "✅", failing: "❌", running: "⏳", none: "·" };
+      const mark = { passing: icon("check", "ok"), failing: icon("x", "bad"), running: icon("clock"), none: icon("dot") };
       const row = (p, sub) => `<button class="pr-row" data-url="${esc(p.url)}"><span>${sub}</span><span class="grow"><b>${esc(p.title)}</b><span class="muted"> ${esc(p.repo)}#${p.number}</span></span></button>`;
-      const mine = ctx.options.show !== "reviews" ? g.prs.map((p) => row(p, p.draft ? "📝" : icon[p.checks])) : [];
-      const rev = ctx.options.show !== "mine" ? g.reviews.items.map((p) => row(p, "👀")) : [];
-      el.innerHTML = `<div class="w-title">Pull requests${g.reviews.count && ctx.options.show !== "mine" ? ` · <span class="pr-badge">${g.reviews.count} to review</span>` : ""}</div><div class="list">${[...rev, ...mine].join("") || `<div class="muted">Nothing open.</div>`}</div>`;
+      const mine = ctx.options.show !== "reviews" ? g.prs.map((p) => row(p, p.draft ? icon("draft") : mark[p.checks] ?? mark.none)) : [];
+      const rev = ctx.options.show !== "mine" ? g.reviews.items.map((p) => row(p, icon("eye", "need"))) : [];
+      el.innerHTML = `<div class="w-head"><div class="w-title">Pull requests</div>${g.reviews.count && ctx.options.show !== "mine" ? `<span class="pr-badge w-meta">${g.reviews.count} to review</span>` : ""}</div><div class="list">${[...rev, ...mine].join("") || `<div class="muted">Nothing open.</div>`}</div>`;
     });
     el.addEventListener("click", (e) => {
       const b = e.target.closest(".pr-row");
