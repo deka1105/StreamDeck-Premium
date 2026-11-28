@@ -62,7 +62,7 @@ export function renderLook(root, { state, h, change, flash, layout }) {
   wBlur.addEventListener("change", () => wall && setWall({ blur: Number(wBlur.value) }));
 
   const presets = h("div", { class: "preset-row" }, ...Object.entries(PRESETS).map(([id, p]) =>
-    h("button", { class: `preset${L.preset === id ? " on" : ""}`, dataset: { preset: id }, style: `--p-bg:${p.bg};--p-tile:${p.tile};--p-accent:${p.accent};--p-ink:${p.ink ?? "#e8eef9"}`, onclick: () => set("preset", id) }, h("i"), h("span", { text: p.name })),
+    h("button", { class: `preset${L.preset === id ? " on" : ""}`, dataset: { preset: id }, style: `--p-bg:${p.bg};--p-tile:${p.tile ?? "rgba(255,255,255,0.14)"};--p-accent:${p.accent};--p-ink:${p.ink ?? "#e8eef9"}`, onclick: () => set("preset", id) }, h("i"), h("span", { text: p.name })),
   ));
 
   const dset = (k, v) => change(() => (d[k] = v));

@@ -117,3 +117,69 @@ body[data-view="settings"] aside.right { opacity: 0.4; pointer-events: none; }
 .edge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px 12px; margin: 8px 0; }
 .edge-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
 .edge-profile { align-items: flex-start; }
+
+/* ==========================================================================
+   The Desk look for the editor: the same room, glass and type as the panel.
+   Amber stays "needs attention" (errors, unsaved); selection is neutral.
+   ========================================================================== */
+:root {
+  --bg: #0b0b0e;
+  --surface: rgba(255, 255, 255, 0.045);
+  --field: rgba(255, 255, 255, 0.07);
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --ink: #f2f2f3;
+  --ink-dim: rgba(255, 255, 255, 0.66);
+  --ink-faint: rgba(255, 255, 255, 0.46);
+  --accent: #f2a93b;
+  --accent-faint: rgba(242, 169, 59, 0.14);
+  --select: rgba(255, 255, 255, 0.85);
+  --select-faint: rgba(255, 255, 255, 0.1);
+  --danger: #e5484d;
+  --success: #4cc38a;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font: 13px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  background:
+    radial-gradient(40% 60% at 4% 0%, rgba(242, 169, 59, 0.13), transparent 70%),
+    radial-gradient(45% 60% at 100% 0%, rgba(70, 110, 190, 0.16), transparent 70%),
+    #0b0b0e;
+}
+header {
+  background: rgba(255, 255, 255, 0.03);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+header h1 { font-weight: 500; }
+aside { background: rgba(255, 255, 255, 0.015); }
+h2, h4 { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--ink-dim); }
+h2 { font-size: 12px; }
+h3 { font-weight: 500; }
+button, select, input, textarea { border-color: var(--line-strong); border-radius: 9px; transition: background-color 0.15s, border-color 0.15s; }
+button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); }
+button.primary { background: rgba(242, 242, 243, 0.92); color: #121214; border-color: transparent; font-weight: 500; }
+button.primary:hover:not(:disabled) { background: #fff; }
+button[aria-pressed="true"] { background: var(--select-faint); border-color: rgba(255, 255, 255, 0.3); }
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.45); outline-offset: 1px; }
+.page-list li.active { background: var(--select-faint); }
+.tag { background: var(--field); color: var(--ink-dim); }
+#canvas, #previewFrame { background: #08080a; border-color: var(--line-strong); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.cell { border-color: rgba(255, 255, 255, 0.04); }
+.wbox {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.035));
+  border-color: var(--line-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.wbox.selected { border-color: var(--select); box-shadow: 0 0 0 3px var(--select-faint); }
+.wbox.blocked { border-color: var(--accent); }
+.wname { font-weight: 500; }
+.wsize { font-family: var(--mono); }
+.set-section { background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.025)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.set-row { background: var(--field); }
+#flash { background: #17171b; border-color: var(--line-strong); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); }
+#flash[data-bad="1"] { border-color: var(--accent); }
+.examples { background: rgba(0, 0, 0, 0.3); font-family: var(--mono); }
+.preset { font-weight: 500; }
+.preset.on { outline-color: var(--select); }
