@@ -1026,3 +1026,13 @@ body[data-font="mono"] .w-title { letter-spacing: 0; }
 .ha-tile .ha-ico { filter: none; color: var(--ink-dim); }
 .ha-tile.on .ha-ico { color: var(--warn); }
 .ibtn { display: inline-grid; place-items: center; }
+/* metric detail line, per-core bars, limit pace */
+.metric-sub { font-size: clamp(10px, 7cqh, 13px); margin-top: -2px; }
+.metric-sub:empty { display: none; }
+.chart-head { align-items: center; }
+.chart-cores { margin-left: auto; display: flex; align-items: flex-end; gap: 2px; height: clamp(12px, 9cqh, 22px); }
+.chart-cores i { width: 3px; border-radius: 1px; background: var(--ink-faint); }
+.q-bar { position: relative; overflow: visible; }
+.q-bar > i { position: relative; z-index: 1; }
+.q-proj { position: absolute; top: 0; bottom: 0; border-radius: 0 99px 99px 0; background: repeating-linear-gradient(135deg, var(--ink-faint) 0 3px, transparent 3px 6px); opacity: 0.8; }
+.q-mark { position: absolute; top: -3px; bottom: -3px; width: 1.5px; background: var(--ink-dim); z-index: 2; text-decoration: none; }

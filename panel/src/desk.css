@@ -377,3 +377,30 @@ body[data-preset="desk"] .w-air[data-band="2"] .air-num { color: var(--ink); }
 body[data-preset="desk"] .nu-when { color: var(--ink-dim); font-weight: 400; }
 body[data-preset="desk"] .dv-dev.on i { border-color: var(--ink); background: var(--ink); box-shadow: inset 0 0 0 2px #1b1c20; }
 body[data-preset="desk"] .pill.ok { color: var(--success); background: rgba(76, 195, 138, 0.1); }
+
+/* ---- page-level fixes ---------------------------------------------------- */
+/* Big shortcut keys: the user's colour as a tint of the glass, like deck tiles. */
+body[data-preset="desk"] .sc-key {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tile) 20%, rgba(255, 255, 255, 0.07)), rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--line);
+  color: var(--ink);
+  box-shadow: var(--glass-edge);
+}
+body[data-preset="desk"] .w:has(> .w-bigbutton) { background: transparent; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body[data-preset="desk"] .w-bigbutton { padding: 0 !important; }
+/* Placeholder covers (no art yet): muted, so they don't shout. */
+body[data-preset="desk"] .gm-art:not(.has-art),
+body[data-preset="desk"] .ng-art:not(.has-art) { filter: saturate(0.45) brightness(0.85); }
+body[data-preset="desk"] .ng-art:not(.has-art)::after,
+body[data-preset="desk"] .gm-art:not(.has-art)::after { font-weight: 500; }
+/* Scrolling lists fade at the bottom instead of cutting a row in half. */
+body[data-preset="desk"] .mx-rows,
+body[data-preset="desk"] .w-list .list,
+body[data-preset="desk"] .dv-body,
+body[data-preset="desk"] .obs-body {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+  padding-bottom: 14px;
+}
+body[data-preset="desk"] .chart-cores i { background: rgba(255, 255, 255, 0.35); }
+body[data-preset="desk"] .q-mark { background: rgba(255, 255, 255, 0.85); }

@@ -198,7 +198,7 @@ export function demoGenerators(control = createDemoControl()) {
   const hist = [];
   let today = 1.8e9;
   return {
-    system: () => ({ cpu: Math.round(cpu() * 10) / 10, cores: 10, perCore: [], mem: { used: Math.round(mem() * 2 ** 30), total: 16 * 2 ** 30 }, swap: { used: 6e8, total: 2 * 2 ** 30 }, tempC: 54, uptime: 3 * 86400 + 4 * 3600, at: Date.now() }),
+    system: () => ({ cpu: Math.round(cpu() * 10) / 10, cores: 10, perCore: Array.from({ length: 10 }, (_, i) => Math.round(Math.max(3, Math.min(98, cpu() * (0.4 + ((i * 37) % 10) / 8))))), mem: { used: Math.round(mem() * 2 ** 30), total: 16 * 2 ** 30 }, swap: { used: 6e8, total: 2 * 2 ** 30 }, tempC: 54, uptime: 3 * 86400 + 4 * 3600, at: Date.now() }),
     gpu: () => {
       const g = { name: "Demo GPU", vendor: "Demo", util: Math.round(gpuU()), temp: Math.round(gpuT()), memUsed: 3.1 * 2 ** 30, memTotal: 8 * 2 ** 30 };
       return { gpus: [g], primary: g, at: Date.now() };

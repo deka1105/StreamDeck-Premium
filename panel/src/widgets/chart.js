@@ -46,7 +46,8 @@ export default {
         ${srcs.map((_, i) => `<path class="chart-area s${i}"/><path class="chart-line s${i}"/>`).join("")}
       </svg>`;
     const head = el.querySelector(".chart-head");
-    head.innerHTML = srcs.map((s, i) => `<span class="chart-key s${i}"><b></b><span class="chart-name"></span> <span class="chart-val">—</span></span>`).join("");
+    head.innerHTML = srcs.map((s, i) => `<span class="chart-key s${i}"><b></b><span class="chart-name"></span> <span class="chart-val">—</span></span>`).join("") + (srcs[0]?.id === "cpu" && srcs.length === 1 ? `<span class="chart-cores" aria-hidden="true"></span>` : "");
+    const coresEl = head.querySelector(".chart-cores");
     srcs.forEach((s, i) => (head.querySelectorAll(".chart-name")[i].textContent = s.label));
     const series = srcs.map(() => []); // [t, v]
 
@@ -82,6 +83,8 @@ export default {
         .catch(() => {});
       ctx.subscribe(kind, (value) => {
         const t = value?.at ?? Date.now();
+        // Per-core load as small bars beside the CPU figure (up to 16 cores).
+        if (coresEl && Array.isArray(value?.perCore) && value.perCore.length) coresEl.innerHTML = value.perCore.slice(0, 16).map((c) => `<i style="height:${Math.max(8, Math.min(100, c ?? 0))}%"></i>`).join("");
         srcs.forEach((s, i) => {
           if (s.kind !== kind) return;
           series[i].push([t, s.pick(value)]);
