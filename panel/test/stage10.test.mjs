@@ -10,7 +10,9 @@ test("looks inherit: preset, then layout, then page; wallpaper null clears", () 
   assert.equal(l.radius, 4);
   assert.equal(l.wallpaper.src, "https://x/y.jpg");
   assert.equal(resolveLook({ wallpaper: { src: "a" } }, { wallpaper: null }).wallpaper, undefined);
-  assert.equal(resolveLook({}).accent, PRESETS.midnight.accent);
+  assert.equal(resolveLook({}).accent, PRESETS.desk.accent);
+  assert.equal(resolveLook({}).preset, "desk");
+  assert.equal(resolveLook({ preset: "midnight" }).preset, "midnight");
   const v = lookVars({ tile: "#ffffff", opacity: 0.1, border: false, scale: 1.2 });
   assert.equal(v["--surface"], "rgba(255, 255, 255, 0.1)");
   assert.equal(v["--tile-border"], "1px solid transparent");

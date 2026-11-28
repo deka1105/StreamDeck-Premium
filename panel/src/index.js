@@ -74,6 +74,8 @@ function boot() {
     const list = pages();
     dotsEl.innerHTML = "";
     dotsEl.hidden = list.length < 2;
+    // Few pages read better as named tabs (Desk look); many stay dots.
+    dotsEl.dataset.few = list.length <= 7 ? "1" : "0";
     list.forEach((p, i) => {
       const b = document.createElement("button");
       b.className = "dot";

@@ -30,7 +30,7 @@ async function bundle(entry) {
 
 export async function buildPanel() {
   const js = await bundle("src/index.js");
-  const css = readFileSync(join(here, "src", "style.css"), "utf8");
+  const css = readFileSync(join(here, "src", "style.css"), "utf8") + "\n" + readFileSync(join(here, "src", "desk.css"), "utf8");
   const html = `<!doctype html>
 <html lang="en">
 <head>

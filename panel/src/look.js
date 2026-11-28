@@ -3,6 +3,7 @@
 // for tests; DOM helpers take the element to style.
 
 export const PRESETS = {
+  desk: { name: "Desk", theme: "dark", accent: "#f2a93b", bg: "#07080b", font: "system", radius: 16, border: true, shadow: false },
   midnight: { name: "Midnight", theme: "dark", accent: "#38bdf8", bg: "#070b14", tile: "#0e1626", font: "system", radius: 16, border: true, shadow: false },
   paper: { name: "Paper", theme: "light", accent: "#2563eb", bg: "#eef1f6", tile: "#ffffff", ink: "#0f172a", font: "system", radius: 14, border: true, shadow: true },
   oled: { name: "OLED black", theme: "oled", accent: "#22d3ee", bg: "#000000", tile: "#000000", font: "system", radius: 12, border: true, shadow: false },
@@ -24,7 +25,7 @@ const defined = (o) => Object.fromEntries(Object.entries(o ?? {}).filter(([, v])
 
 /** Merge looks, later wins; a preset is expanded where it appears. Pure. */
 export function resolveLook(...layers) {
-  let out = { ...PRESETS.midnight };
+  let out = { ...PRESETS.desk, preset: "desk" };
   for (const l of layers) {
     if (!l) continue;
     if (l.preset && PRESETS[l.preset]) out = { ...out, ...PRESETS[l.preset] };
@@ -86,6 +87,7 @@ export function createLook(body = document.body) {
       keys = setVars(body, lookVars(look), keys);
       body.dataset.theme = look.theme ?? "dark";
       body.dataset.font = look.font ?? "system";
+      body.dataset.preset = PRESETS[look.preset] ? look.preset : "custom";
       const w = look.wallpaper;
       wall.hidden = !w?.src;
       if (w?.src) {
