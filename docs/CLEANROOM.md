@@ -28,6 +28,9 @@ feature is on record.
 | 2026-11-27 | PhoneBox (github.com/ersinkoc/phonebox) | `README.md`, `docs/GUIDE.md`, `docs/CONTROL-DECK.md`, `docs/DEVELOPMENT.md`, `docs/APPEARANCE.md`, `docs/SETUP.md`, `PRIVACY.md` | MIT, open source |
 | 2026-11-27 | DeskHub (github.com/zacharyinserra/deskhub) | `README.md`, `ROADMAP.md` | MIT, open source |
 | 2026-11-27 | Stash for Mac (stashformac.com, v4.2.0) | home page, `/updates`, `/creative-pro`, `/privacy`, `/terms` | proprietary; terms forbid reverse engineering |
+| 2026-11-28 | PhoneBox, DeskHub | the README screenshots (`docs/hero-0.6.png`, `docs/screenshots/*.png`), viewed side by side with our panel for a design comparison; not copied into this repo | MIT, open source |
+| 2026-11-28 | ThinkingOrbs (github.com/haplollc/ThinkingOrbs) | `README.md` and its GIFs only; `Sources/` not opened. Our dotted session orbs (`panel/src/orb.js`) are our own canvas code after the idea | MIT, open source |
+| 2026-11-28 | unslop skill (github.com/heydamir/unslop) | used as a design-review method for the Desk look; no code or assets copied | CC BY 4.0 |
 
 Repository *file listings* (names and sizes only, via `gh api …/git/trees`)
 were viewed for PhoneBox and DeskHub to tell docs apart from source. No source
