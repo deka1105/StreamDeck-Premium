@@ -2,6 +2,7 @@
 // meeting controls, Wake-on-LAN, OSC and the trackpad. The phone only sends
 // ids picked from what the host lists; addresses, commands and tokens stay on
 // the computer.
+import { icon as ico } from "../icons.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const since = (t) => {
@@ -41,7 +42,7 @@ function confirmTap(btn, label, run) {
     }
     before = btn.innerHTML;
     btn.classList.add("armed");
-    btn.innerHTML = `<span class="cd-ico">⚠︎</span><span class="cd-lbl">${esc(label)}</span>`;
+    btn.innerHTML = `<span class="cd-ico">${ico("warn")}</span><span class="cd-lbl">${esc(label)}</span>`;
     timer = setTimeout(disarm, 3000);
   });
 }
@@ -88,13 +89,13 @@ export const obs = {
       sig = next;
       const parts = [];
       if (o.scenes) parts.push(`<div class="obs-scenes">${d.scenes.map((s) => `<button class="cd-btn obs-scene${s === d.current ? " on" : ""}" data-scene="${esc(s)}"><span class="cd-lbl">${esc(s)}</span></button>`).join("")}</div>`);
-      if (o.sources && d.sources.length) parts.push(`<div class="cd-chips">${d.sources.map((s) => `<button class="chip${s.on ? " on" : ""}" data-source="${s.id}">${s.on ? "👁" : "◌"} ${esc(s.name)}</button>`).join("")}</div>`);
-      const audio = o.audio && d.inputs.length ? d.inputs.map((i) => `<button class="chip${i.muted ? " muted-in" : " on"}" data-input="${esc(i.name)}">${i.muted ? "🔇" : "🎙"} ${esc(i.name)}</button>`).join("") : "";
+      if (o.sources && d.sources.length) parts.push(`<div class="cd-chips">${d.sources.map((s) => `<button class="chip${s.on ? " on" : ""}" data-source="${s.id}">${ico(s.on ? "eye" : "eyeOff")} ${esc(s.name)}</button>`).join("")}</div>`);
+      const audio = o.audio && d.inputs.length ? d.inputs.map((i) => `<button class="chip${i.muted ? " muted-in" : " on"}" data-input="${esc(i.name)}">${ico(i.muted ? "micOff" : "mic")} ${esc(i.name)}</button>`).join("") : "";
       if (o.outputs || audio) {
         parts.push(
           `<div class="obs-bar">${
             o.outputs
-              ? `<button class="cd-btn obs-out${d.record.active ? " on rec" : ""}" data-cmd="record" data-confirm="${d.record.active ? 1 : 0}"><span class="cd-ico">${d.record.active ? "■" : "●"}</span><span class="cd-lbl">${d.record.active ? "Stop rec" : "Record"}</span></button>${d.record.active ? `<button class="cd-btn obs-out${d.record.paused ? " on" : ""}" data-cmd="pause"><span class="cd-ico">${d.record.paused ? "▶" : "❚❚"}</span><span class="cd-lbl">${d.record.paused ? "Resume" : "Pause"}</span></button>` : ""}<button class="cd-btn obs-out${d.stream.active ? " on live" : ""}" data-cmd="stream" data-confirm="${d.stream.active ? 1 : 0}"><span class="cd-ico">📡</span><span class="cd-lbl">${d.stream.active ? "End stream" : "Go live"}</span></button>${d.vcam.available ? `<button class="cd-btn obs-out${d.vcam.active ? " on" : ""}" data-cmd="vcam"><span class="cd-ico">📷</span><span class="cd-lbl">Virtual cam</span></button>` : ""}`
+              ? `<button class="cd-btn obs-out${d.record.active ? " on rec" : ""}" data-cmd="record" data-confirm="${d.record.active ? 1 : 0}"><span class="cd-ico">${ico(d.record.active ? "stop" : "record")}</span><span class="cd-lbl">${d.record.active ? "Stop rec" : "Record"}</span></button>${d.record.active ? `<button class="cd-btn obs-out${d.record.paused ? " on" : ""}" data-cmd="pause"><span class="cd-ico">${ico(d.record.paused ? "play" : "pause")}</span><span class="cd-lbl">${d.record.paused ? "Resume" : "Pause"}</span></button>` : ""}<button class="cd-btn obs-out${d.stream.active ? " on live" : ""}" data-cmd="stream" data-confirm="${d.stream.active ? 1 : 0}"><span class="cd-ico">${ico("broadcast")}</span><span class="cd-lbl">${d.stream.active ? "End stream" : "Go live"}</span></button>${d.vcam.available ? `<button class="cd-btn obs-out${d.vcam.active ? " on" : ""}" data-cmd="vcam"><span class="cd-ico">${ico("video")}</span><span class="cd-lbl">Virtual cam</span></button>` : ""}`
               : ""
           }</div>${audio ? `<div class="cd-chips">${audio}</div>` : ""}`,
         );
@@ -110,7 +111,7 @@ export const obs = {
 
 // --------------------------------------------------------- Home Assistant ----
 
-const HA_ICON = { light: "💡", switch: "🔌", fan: "🌀", lock: "🔒", cover: "🪟", sensor: "🌡️", binary_sensor: "◉", scene: "🎬", script: "▶️", media_player: "🎵", climate: "♨️", person: "👤", automation: "⚙️", input_boolean: "🔘", button: "🔘", input_button: "🔘", weather: "⛅", vacuum: "🧹", camera: "📹" };
+const HA_ICON = { light: "bulb", switch: "plug", fan: "fan", lock: "lock", cover: "blinds", sensor: "thermo", binary_sensor: "sensor", scene: "scene", script: "play", media_player: "music", climate: "heat", person: "user", automation: "gear", input_boolean: "button", button: "button", input_button: "button", weather: "cloud", vacuum: "broom", camera: "video" };
 const haState = (e) => {
   if (e.missing) return "Not found";
   if (e.unit) return `${e.state} ${e.unit}`;
@@ -145,7 +146,7 @@ export const homeassistant = {
       const mine = new Set((ctx.options.entities ?? []).map(String));
       const list = (d?.entities ?? []).filter((e) => mine.has(e.id));
       grid.innerHTML = list
-        .map((e) => `<button class="ha-tile${e.on ? " on" : ""}${e.tappable ? "" : " ro"}${e.missing ? " gone" : ""}" data-id="${esc(e.id)}" data-domain="${esc(e.domain)}"><span class="ha-ico">${e.domain === "lock" && e.state === "unlocked" ? "🔓" : HA_ICON[e.domain] ?? "◆"}</span><span class="ha-name">${esc(e.name)}</span><span class="ha-state">${esc(haState(e))}</span></button>`)
+        .map((e) => `<button class="ha-tile${e.on ? " on" : ""}${e.tappable ? "" : " ro"}${e.missing ? " gone" : ""}" data-id="${esc(e.id)}" data-domain="${esc(e.domain)}"><span class="ha-ico">${ico(e.domain === "lock" && e.state === "unlocked" ? "unlock" : HA_ICON[e.domain] ?? "dot")}</span><span class="ha-name">${esc(e.name)}</span><span class="ha-state">${esc(haState(e))}</span></button>`)
         .join("");
       grid.querySelectorAll(".ha-tile:not(.ro)").forEach((b) =>
         b.addEventListener("click", async () => {
@@ -192,8 +193,8 @@ export const containers = {
                 `<div class="ct-row" data-state="${c.running ? "running" : "stopped"}"><i class="sess-dot"></i><span class="grow"><b>${esc(c.name)}</b><span class="muted ct-sub">${esc(c.image)} · ${esc(c.status)}</span></span>${
                   ctx.options.allowControl
                     ? c.running
-                      ? `<button class="ibtn" data-id="${esc(c.id)}" data-a="restart" title="Restart">↻</button><button class="ibtn" data-id="${esc(c.id)}" data-a="stop" title="Stop">■</button>`
-                      : `<button class="ibtn go" data-id="${esc(c.id)}" data-a="start" title="Start">▶</button>`
+                      ? `<button class="ibtn" data-id="${esc(c.id)}" data-a="restart" title="Restart">${ico("restart")}</button><button class="ibtn" data-id="${esc(c.id)}" data-a="stop" title="Stop">${ico("stop")}</button>`
+                      : `<button class="ibtn go" data-id="${esc(c.id)}" data-a="start" title="Start">${ico("play")}</button>`
                     : ""
                 }</div>`,
             )
@@ -235,9 +236,9 @@ export const services = {
       list.innerHTML = items
         .map((s) => {
           const state = { running: "Running", stopped: "Stopped", done: "Finished", failed: `Exited ${s.code ?? ""}` }[s.state];
-          const btns = s.state === "running" ? `<button class="ibtn" data-id="${esc(s.id)}" data-a="restart" title="Restart">↻</button><button class="ibtn" data-id="${esc(s.id)}" data-a="stop" title="Stop">■</button>` : `<button class="ibtn go" data-id="${esc(s.id)}" data-a="start" title="Start">▶</button>`;
+          const btns = s.state === "running" ? `<button class="ibtn" data-id="${esc(s.id)}" data-a="restart" title="Restart">${ico("restart")}</button><button class="ibtn" data-id="${esc(s.id)}" data-a="stop" title="Stop">${ico("stop")}</button>` : `<button class="ibtn go" data-id="${esc(s.id)}" data-a="start" title="Start">${ico("play")}</button>`;
           const tail = ctx.options.output && s.lines.length ? `<pre class="svc-out">${esc(s.lines.slice(-2).join("\n"))}</pre>` : "";
-          return `<div class="svc" data-state="${esc(s.state)}"><div class="ct-row"><i class="sess-dot"></i><span class="grow"><b>${esc(s.name)}</b><span class="muted ct-sub">${state}${s.since ? ` · <span data-since="${s.since}">${since(s.since)}</span>` : ""}</span></span>${s.url ? `<button class="ibtn" data-id="${esc(s.id)}" data-open="1" title="Open">↗</button>` : ""}${btns}</div>${tail}</div>`;
+          return `<div class="svc" data-state="${esc(s.state)}"><div class="ct-row"><i class="sess-dot"></i><span class="grow"><b>${esc(s.name)}</b><span class="muted ct-sub">${state}${s.since ? ` · <span data-since="${s.since}">${since(s.since)}</span>` : ""}</span></span>${s.url ? `<button class="ibtn" data-id="${esc(s.id)}" data-open="1" title="Open">${ico("external")}</button>` : ""}${btns}</div>${tail}</div>`;
         })
         .join("");
       list.querySelectorAll("[data-a]").forEach((b) => b.addEventListener("click", () => act(ctx, b, "services.control", { id: b.dataset.id, action: b.dataset.a }, msg)));
@@ -254,7 +255,7 @@ const MEETING = {
   meet: { name: "Google Meet", actions: ["mic", "camera", "hand"] },
   webex: { name: "Webex", actions: ["mic", "camera"] },
 };
-const M_ACT = { mic: ["🎙", "Mic"], camera: ["📷", "Camera"], hand: ["✋", "Hand"], share: ["🖥", "Share"], leave: ["📞", "Leave"] };
+const M_ACT = { mic: ["mic", "Mic"], camera: ["video", "Camera"], hand: ["hand", "Hand"], share: ["screen", "Share"], leave: ["phoneOff", "Leave"] };
 
 export const meeting = {
   type: "meeting",
@@ -273,8 +274,8 @@ export const meeting = {
     const app = MEETING[ctx.options.app] ? ctx.options.app : "zoom";
     el.classList.add("w-meeting");
     el.innerHTML = `<div class="w-title">${esc(MEETING[app].name)}</div><div class="mt-grid" data-no-swipe>${MEETING[app].actions
-      .map((a) => `<button class="cd-btn mt-${a}" data-a="${a}" data-confirm="${a === "leave" ? 1 : 0}"><span class="cd-ico">${M_ACT[a][0]}</span><span class="cd-lbl">${M_ACT[a][1]}</span></button>`)
-      .join("")}${ctx.options.muteAll === false ? "" : `<button class="cd-btn mt-all" data-all="1"><span class="cd-ico">🔇</span><span class="cd-lbl">Mute everything</span></button>`}</div><div class="cd-msg muted"></div>`;
+      .map((a) => `<button class="cd-btn mt-${a}" data-a="${a}" data-confirm="${a === "leave" ? 1 : 0}"><span class="cd-ico">${ico(M_ACT[a][0])}</span><span class="cd-lbl">${M_ACT[a][1]}</span></button>`)
+      .join("")}${ctx.options.muteAll === false ? "" : `<button class="cd-btn mt-all" data-all="1"><span class="cd-ico">${ico("volumeX")}</span><span class="cd-lbl">Mute everything</span></button>`}</div><div class="cd-msg muted"></div>`;
     const msg = el.querySelector(".cd-msg");
     el.querySelectorAll("[data-a]").forEach((b) => confirmTap(b, "Tap to leave", () => act(ctx, b, "meeting.press", { app, action: b.dataset.a }, msg)));
     const all = el.querySelector("[data-all]");
@@ -307,7 +308,7 @@ function hostKeys({ type, name, method, listMethod, icon, empty, size }) {
       for (const it of items) {
         const b = document.createElement("button");
         b.className = "cd-btn key";
-        b.innerHTML = `<span class="cd-ico">${icon}</span><span class="cd-lbl"></span>`;
+        b.innerHTML = `<span class="cd-ico">${ico(icon)}</span><span class="cd-lbl"></span>`;
         b.querySelector(".cd-lbl").textContent = type === "wake" ? `Wake ${it.name}` : it.name;
         b.addEventListener("click", async () => {
           const res = await act(ctx, b, method, { id: it.id }, msg);
@@ -319,8 +320,8 @@ function hostKeys({ type, name, method, listMethod, icon, empty, size }) {
   };
 }
 
-export const wake = hostKeys({ type: "wake", name: "Wake a computer", method: "wol.wake", listMethod: "wol.list", icon: "⏰", empty: "Add a computer to wake (its MAC address) in Settings › Control Deck.", size: { w: 3, h: 2 } });
-export const oscpad = hostKeys({ type: "oscpad", name: "OSC keys", method: "osc.send", listMethod: "osc.list", icon: "📨", empty: "Add OSC messages in Settings › Control Deck.", size: { w: 4, h: 2 } });
+export const wake = hostKeys({ type: "wake", name: "Wake a computer", method: "wol.wake", listMethod: "wol.list", icon: "power", empty: "Add a computer to wake (its MAC address) in Settings › Control Deck.", size: { w: 3, h: 2 } });
+export const oscpad = hostKeys({ type: "oscpad", name: "OSC keys", method: "osc.send", listMethod: "osc.list", icon: "send", empty: "Add OSC messages in Settings › Control Deck.", size: { w: 4, h: 2 } });
 
 // -------------------------------------------------------------- trackpad ----
 
