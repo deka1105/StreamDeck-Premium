@@ -2,23 +2,25 @@
 // feeds, images, agenda and "next up". The computer fetches everything; these
 // only render, and mark data "as of …" when it is stale.
 
+import { icon } from "../icons.js";
+
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const hm = (t) => (t ? new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—");
 const round = (v) => (Number.isFinite(v) ? Math.round(v) : "—");
 
-/** WMO weather code → [icon, words]. Our own wording; codes per WMO 4677 as Open-Meteo uses them. */
+/** WMO weather code → [icon name, words]. Our own wording; codes per WMO 4677 as Open-Meteo uses them. */
 export function weatherLook(code, isDay = true) {
   const c = Number(code);
-  if (c === 0) return [isDay ? "☀️" : "🌙", "Clear"];
-  if (c === 1) return [isDay ? "🌤️" : "🌙", "Mostly clear"];
-  if (c === 2) return ["⛅", "Partly cloudy"];
-  if (c === 3) return ["☁️", "Overcast"];
-  if (c === 45 || c === 48) return ["🌫️", "Fog"];
-  if (c >= 51 && c <= 57) return ["🌦️", "Drizzle"];
-  if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return ["🌧️", c >= 80 ? "Showers" : "Rain"];
-  if ((c >= 71 && c <= 77) || c === 85 || c === 86) return ["🌨️", "Snow"];
-  if (c >= 95) return ["⛈️", "Thunderstorm"];
-  return ["🌡️", "—"];
+  if (c === 0) return [isDay ? "sun" : "moon", "Clear"];
+  if (c === 1) return [isDay ? "cloudSun" : "cloudMoon", "Mostly clear"];
+  if (c === 2) return [isDay ? "cloudSun" : "cloudMoon", "Partly cloudy"];
+  if (c === 3) return ["cloud", "Overcast"];
+  if (c === 45 || c === 48) return ["fog", "Fog"];
+  if (c >= 51 && c <= 57) return ["drizzle", "Drizzle"];
+  if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return ["rain", c >= 80 ? "Showers" : "Rain"];
+  if ((c >= 71 && c <= 77) || c === 85 || c === 86) return ["snow", "Snow"];
+  if (c >= 95) return ["storm", "Thunderstorm"];
+  return ["thermo", "—"];
 }
 
 /** Moon phase 0..1 (0 = new, 0.5 = full) at time t, and its name. Pure. */
@@ -59,9 +61,9 @@ export const weather = {
     ctx.subscribe("weather", (w) => {
       if (w?.missing) return needsSetup(el, "Set your location in the editor (Settings › Location).");
       if (!w?.current) return needsSetup(el, w?.error ? `Weather unavailable: ${w.error}` : "Loading weather…");
-      const [icon, words] = weatherLook(w.current.code, w.current.isDay);
+      const [wxIcon, words] = weatherLook(w.current.code, w.current.isDay);
       const today = w.daily?.[0] ?? {};
-      el.innerHTML = `<div class="wx-main"><span class="wx-icon">${icon}</span><span class="wx-temp">${round(w.current.temp)}°</span></div>
+      el.innerHTML = `<div class="wx-main"><span class="wx-icon">${icon(wxIcon)}</span><span class="wx-temp">${round(w.current.temp)}°</span></div>
         <div class="wx-words">${esc(words)} · H ${round(today.max)}° L ${round(today.min)}°</div>
         <div class="wx-place muted">${esc(w.place ?? "")} · feels ${round(w.current.feels)}° · ${round(w.current.wind)} ${esc(w.units?.wind ?? "")}</div>${staleNote(w)}`;
     });
@@ -87,7 +89,7 @@ export const forecast = {
         ctx.options.mode === "hourly"
           ? (w.hourly ?? []).filter((_, i) => i % 3 === 0).slice(0, 8).map((h) => [new Date(h.t).toLocaleTimeString([], { hour: "numeric" }), weatherLook(h.code)[0], `${round(h.temp)}°`, h.pop ? `${h.pop}%` : ""])
           : w.daily.map((d, i) => [i === 0 ? "Today" : new Date(`${d.date}T12:00`).toLocaleDateString([], { weekday: "short" }), weatherLook(d.code)[0], `${round(d.max)}°`, `${round(d.min)}°`]);
-      el.innerHTML = `<div class="fc-row">${cells.map(([a, b, c, d]) => `<div class="fc-cell"><span class="muted">${esc(a)}</span><span class="fc-icon">${b}</span><b>${esc(c)}</b><span class="muted">${esc(d)}</span></div>`).join("")}</div>${staleNote(w)}`;
+      el.innerHTML = `<div class="fc-row">${cells.map(([a, b, c, d]) => `<div class="fc-cell"><span class="muted">${esc(a)}</span><span class="fc-icon">${icon(b)}</span><b>${esc(c)}</b><span class="muted">${esc(d)}</span></div>`).join("")}</div>${staleNote(w)}`;
     });
   },
 };

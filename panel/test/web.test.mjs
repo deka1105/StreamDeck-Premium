@@ -12,8 +12,8 @@ test("moon phase: known full and new moons", () => {
 });
 
 test("weather codes map to words and day/night icons", () => {
-  assert.deepEqual(weatherLook(0, true), ["☀️", "Clear"]);
-  assert.equal(weatherLook(0, false)[0], "🌙");
+  assert.deepEqual(weatherLook(0, true), ["sun", "Clear"]);
+  assert.equal(weatherLook(0, false)[0], "moon");
   assert.equal(weatherLook(63)[1], "Rain");
   assert.equal(weatherLook(81)[1], "Showers");
   assert.equal(weatherLook(95)[1], "Thunderstorm");
