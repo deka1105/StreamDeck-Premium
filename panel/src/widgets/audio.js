@@ -1,4 +1,5 @@
 import { t } from "../i18n.js";
+import { icon as ico } from "../icons.js";
 // Stage 12 — audio and system controls: per-app mixer with meters, audio
 // devices, push-to-talk, audio profiles and ducking, power plans, Windows
 // services, display brightness, and lock / sleep with a hold to confirm.
@@ -68,7 +69,7 @@ export const mixer = {
     function row(key, label, letter, onVol, onMute) {
       const r = document.createElement("div");
       r.className = "mx-row";
-      r.innerHTML = `<span class="mx-ico">${letter}</span><span class="mx-name">${esc(label)}</span><div class="mx-track"><i class="mx-meter"></i><input type="range" min="0" max="100" step="1" aria-label="${esc(label)} volume"></div><span class="mx-num"></span><button class="ibtn mx-mute" aria-label="Mute ${esc(label)}">🔈</button>`;
+      r.innerHTML = `<span class="mx-ico">${letter}</span><span class="mx-name">${esc(label)}</span><div class="mx-track"><i class="mx-meter"></i><input type="range" min="0" max="100" step="1" aria-label="${esc(label)} volume"></div><span class="mx-num"></span><button class="ibtn mx-mute" aria-label="Mute ${esc(label)}">${ico("volumeLow")}</button>`;
       const input = r.querySelector("input");
       liveSlider(input, onVol);
       r.querySelector(".mx-mute").addEventListener("click", () => onMute(r.dataset.muted !== "1"));
@@ -79,7 +80,7 @@ export const mixer = {
       setSlider(r.querySelector("input"), vol);
       r.querySelector(".mx-num").textContent = `${pct(vol)}`;
       r.dataset.muted = muted ? "1" : "";
-      r.querySelector(".mx-mute").textContent = muted ? "🔇" : "🔈";
+      r.querySelector(".mx-mute").innerHTML = ico(muted ? "volumeX" : "volumeLow");
     };
 
     ctx.subscribe("audio", (d) => {
@@ -90,7 +91,7 @@ export const mixer = {
         sig = next;
         byName.clear();
         rows.replaceChildren();
-        if (ctx.options.master !== false) rows.append(row("@out", "Main output", "🔊", (v) => call(ctx, "audio.setDeviceVolume", { flow: "render", volume: v }, msg), (m) => call(ctx, "audio.setDeviceMute", { flow: "render", muted: m }, msg)));
+        if (ctx.options.master !== false) rows.append(row("@out", "Main output", ico("volume"), (v) => call(ctx, "audio.setDeviceVolume", { flow: "render", volume: v }, msg), (m) => call(ctx, "audio.setDeviceMute", { flow: "render", muted: m }, msg)));
         for (const s of apps) rows.append(row(s.name, s.display || s.name, initial(s.display || s.name), (v) => call(ctx, "audio.setSessionVolume", { name: s.name, volume: v }, msg), (m) => call(ctx, "audio.setSessionMute", { name: s.name, muted: m }, msg)));
         if (!d.perApp) rows.insertAdjacentHTML("beforeend", `<div class="muted mx-note">Per-app volume needs Windows (macOS would need an audio driver).</div>`);
         else if (!apps.length) rows.insertAdjacentHTML("beforeend", `<div class="muted mx-note">No app is playing sound.</div>`);
@@ -135,7 +136,7 @@ export const audiodevices = {
       const next = JSON.stringify([d.output?.devices, d.input?.devices, d.canSwitch, ctx.options.input]);
       if (next !== sig) {
         sig = next;
-        body.replaceChildren(section("render", "Output", "🔊"), ...(ctx.options.input !== false ? [section("capture", "Microphone", "🎙")] : []));
+        body.replaceChildren(section("render", "Output", ico("volume")), ...(ctx.options.input !== false ? [section("capture", "Microphone", ico("mic"))] : []));
         for (const s of body.querySelectorAll(".dv-sec")) {
           const list = (s.dataset.flow === "render" ? d.output : d.input)?.devices ?? [];
           s.querySelector(".dv-list").innerHTML = list.map((x) => `<button class="dv-dev${x.default ? " on" : ""}" data-id="${esc(x.id)}" ${d.canSwitch ? "" : "disabled"}><i></i><span>${esc(x.name)}</span></button>`).join("") || `<div class="muted">None connected.</div>`;
@@ -148,7 +149,7 @@ export const audiodevices = {
         setSlider(s.querySelector("input"), st?.volume);
         s.querySelector(".vol-num").textContent = `${pct(st?.volume)}%`;
         s.dataset.muted = st?.muted ? "1" : "";
-        s.querySelector(".dv-mute").textContent = st?.muted ? (s.dataset.flow === "render" ? "🔇" : "🚫") : s.dataset.flow === "render" ? "🔈" : "🎙";
+        s.querySelector(".dv-mute").innerHTML = ico(st?.muted ? (s.dataset.flow === "render" ? "volumeX" : "micOff") : s.dataset.flow === "render" ? "volumeLow" : "mic");
       }
     });
   },
@@ -162,7 +163,7 @@ export const ptt = {
   needs: () => ["audio"],
   mount(el, ctx) {
     el.classList.add("w-ptt");
-    el.innerHTML = `<button class="ptt-btn" data-no-swipe><span class="ptt-ico">🎙</span><span class="ptt-lbl">${esc(ctx.options.label || "Hold to talk")}</span></button><div class="cd-msg muted"></div>`;
+    el.innerHTML = `<button class="ptt-btn" data-no-swipe><span class="ptt-ico">${ico("mic")}</span><span class="ptt-lbl">${esc(ctx.options.label || "Hold to talk")}</span></button><div class="cd-msg muted"></div>`;
     const b = el.querySelector(".ptt-btn");
     const msg = el.querySelector(".cd-msg");
     let hold = null;
@@ -212,7 +213,7 @@ export const audioprofiles = {
       if (next === sig) return;
       sig = next;
       const profiles = d?.profiles ?? [];
-      row.innerHTML = `${profiles.map((p) => `<button class="cd-btn key" data-id="${esc(p.id)}"><span class="cd-ico">🎚</span><span class="cd-lbl">${esc(p.name)}</span></button>`).join("")}${ctx.options.duck !== false && d?.perApp ? `<button class="cd-btn key duck${d.ducked ? " on" : ""}"><span class="cd-ico">🔉</span><span class="cd-lbl">${d.ducked ? "Ducking on" : "Duck others"}</span></button>` : ""}`;
+      row.innerHTML = `${profiles.map((p) => `<button class="cd-btn key" data-id="${esc(p.id)}"><span class="cd-ico">${ico("sliders")}</span><span class="cd-lbl">${esc(p.name)}</span></button>`).join("")}${ctx.options.duck !== false && d?.perApp ? `<button class="cd-btn key duck${d.ducked ? " on" : ""}"><span class="cd-ico">${ico("volumeLow")}</span><span class="cd-lbl">${d.ducked ? "Ducking on" : "Duck others"}</span></button>` : ""}`;
       if (!profiles.length && !(ctx.options.duck !== false && d?.perApp)) row.innerHTML = `<div class="muted setup">${d?.perApp === false ? "Audio profiles need Windows." : "Save a profile in the editor (Settings › Audio)."}</div>`;
       row.querySelectorAll("[data-id]").forEach((b) =>
         b.addEventListener("click", async () => {
@@ -239,7 +240,7 @@ export const powerplan = {
     ctx.subscribe("winsys", (d) => {
       const plans = d?.plans ?? [];
       if (!plans.length) return (row.innerHTML = `<div class="muted setup">${d?.platform && d.platform !== "win32" ? "Power plans are a Windows feature." : "Reading power plans…"}</div>`);
-      row.innerHTML = plans.map((p) => `<button class="cd-btn key${p.active ? " on" : ""}" data-guid="${esc(p.guid)}"><span class="cd-ico">${/high|ultimate|perf/i.test(p.name) ? "🚀" : /saver|spar|économ|ahorro/i.test(p.name) ? "🍃" : "⚖️"}</span><span class="cd-lbl">${esc(p.name)}</span></button>`).join("");
+      row.innerHTML = plans.map((p) => `<button class="cd-btn key${p.active ? " on" : ""}" data-guid="${esc(p.guid)}"><span class="cd-ico">${ico(/high|ultimate|perf/i.test(p.name) ? "gauge" : /saver|spar|économ|ahorro/i.test(p.name) ? "leaf" : "scale")}</span><span class="cd-lbl">${esc(p.name)}</span></button>`).join("");
       row.querySelectorAll("[data-guid]").forEach((b) => b.addEventListener("click", () => !b.classList.contains("on") && call(ctx, "system.plan", { guid: b.dataset.guid }, msg)));
     });
   },
@@ -261,7 +262,7 @@ export const winservices = {
       const items = d?.services ?? [];
       if (!items.length) return (list.innerHTML = `<div class="muted">Pick services to show in the editor (Settings › Windows).</div>`);
       list.innerHTML = items
-        .map((s) => `<div class="svc" data-state="${s.state === "running" ? "running" : "stopped"}"><div class="ct-row"><i class="sess-dot"></i><span class="grow"><b>${esc(s.display)}</b><span class="muted ct-sub">${esc(s.name)} · ${esc(s.state)}</span></span>${s.state === "running" ? `<button class="ibtn" data-n="${esc(s.name)}" data-a="restart" title="Restart">↻</button><button class="ibtn" data-n="${esc(s.name)}" data-a="stop" title="Stop">■</button>` : `<button class="ibtn go" data-n="${esc(s.name)}" data-a="start" title="Start">▶</button>`}</div></div>`)
+        .map((s) => `<div class="svc" data-state="${s.state === "running" ? "running" : "stopped"}"><div class="ct-row"><i class="sess-dot"></i><span class="grow"><b>${esc(s.display)}</b><span class="muted ct-sub">${esc(s.name)} · ${esc(s.state)}</span></span>${s.state === "running" ? `<button class="ibtn" data-n="${esc(s.name)}" data-a="restart" title="Restart">${ico("restart")}</button><button class="ibtn" data-n="${esc(s.name)}" data-a="stop" title="Stop">${ico("stop")}</button>` : `<button class="ibtn go" data-n="${esc(s.name)}" data-a="start" title="Start">${ico("play")}</button>`}</div></div>`)
         .join("");
       list.querySelectorAll("[data-a]").forEach((b) => b.addEventListener("click", () => call(ctx, "system.service", { name: b.dataset.n, action: b.dataset.a }, msg)));
     });
@@ -286,7 +287,7 @@ export const brightness = {
       const next = JSON.stringify(displays.map((x) => [x.index, x.name]));
       if (next !== sig) {
         sig = next;
-        rows.innerHTML = displays.map((x) => `<div class="vol-row" data-i="${x.index}"><span class="br-name">☀︎ ${esc(x.name)}</span><input type="range" min="0" max="100" step="1" aria-label="${esc(x.name)} brightness"><span class="vol-num"></span></div>`).join("");
+        rows.innerHTML = displays.map((x) => `<div class="vol-row" data-i="${x.index}"><span class="br-name">${ico("sun")} ${esc(x.name)}</span><input type="range" min="0" max="100" step="1" aria-label="${esc(x.name)} brightness"><span class="vol-num"></span></div>`).join("");
         rows.querySelectorAll(".vol-row").forEach((r) => liveSlider(r.querySelector("input"), (v) => call(ctx, "system.brightness", { index: Number(r.dataset.i), percent: Math.round(v * 100) }, msg)));
       }
       for (const x of displays) {
@@ -308,8 +309,8 @@ export const powerbuttons = {
   mount(el, ctx) {
     el.classList.add("w-keys");
     el.innerHTML = `<div class="keys-row" data-no-swipe>${[
-      ["lock", "🔒", "Lock"],
-      ["sleep", "🌙", "Sleep"],
+      ["lock", ico("lock"), "Lock"],
+      ["sleep", ico("moon"), "Sleep"],
     ]
       .map(([a, i, l]) => `<button class="cd-btn key hold" data-a="${a}"><span class="hold-fill"></span><span class="cd-ico">${i}</span><span class="cd-lbl">${l}</span></button>`)
       .join("")}</div><div class="cd-msg muted">${t("hold.confirm")}</div>`;
@@ -352,7 +353,7 @@ export const phonebridge = {
     const msg = el.querySelector(".cd-msg");
     const p = await ctx.request("phone.platform").catch(() => null);
     if (!p?.android) return (row.innerHTML = `<div class="muted setup">The clipboard bridge works in the Android app.</div>`);
-    row.innerHTML = `<button class="cd-btn key" data-m="phone.clipboard.send"><span class="cd-ico">📤</span><span class="cd-lbl">Phone → computer</span></button><button class="cd-btn key" data-m="phone.clipboard.receive"><span class="cd-ico">📥</span><span class="cd-lbl">Computer → phone</span></button>`;
+    row.innerHTML = `<button class="cd-btn key" data-m="phone.clipboard.send"><span class="cd-ico">${ico("upload")}</span><span class="cd-lbl">Phone → computer</span></button><button class="cd-btn key" data-m="phone.clipboard.receive"><span class="cd-ico">${ico("download")}</span><span class="cd-lbl">Computer → phone</span></button>`;
     row.querySelectorAll("[data-m]").forEach((b) =>
       b.addEventListener("click", async () => {
         const r = await call(ctx, b.dataset.m, {}, msg);
