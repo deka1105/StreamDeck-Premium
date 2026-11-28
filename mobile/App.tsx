@@ -416,6 +416,10 @@ function DeckScreen({
   const [showSettings, setShowSettings] = useState(false);
   const [currentApp, setCurrentApp] = useState<string | null>(null);
   const [view, setView] = useState<"deck" | "apps" | "snippets" | "panel">(initialView ?? "deck");
+  // Turned sideways on the Panel screen, the phone is a desk display: the
+  // panel fills the screen and only a small way back stays on top.
+  const win = useWindowDimensions();
+  const immersive = view === "panel" && win.width > win.height;
   const [snippets, setSnippets] = useState<Snippet[]>([]);
   const [runningApps, setRunningApps] = useState<{ apps: string[]; frontmost: string | null } | null>(null);
   const [appsLoading, setAppsLoading] = useState(false);
@@ -1443,6 +1447,19 @@ function DeckScreen({
           onClose={() => setShowImport(false)}
         />
       )}
+      {immersive && (
+        <View style={styles.immersiveBar} pointerEvents="box-none">
+          {androidNative && (
+            <PressableScale style={styles.immersivePill} accessibilityRole="button" accessibilityLabel="Android panel settings" onPress={() => { selectFeedback(); setShowAndroid(true); }}>
+              <Text style={styles.immersivePillText}>📱</Text>
+            </PressableScale>
+          )}
+          <PressableScale style={styles.immersivePill} accessibilityRole="button" accessibilityLabel="Back to deck" onPress={() => { selectFeedback(); animateLayout(reduced); setView("deck"); }}>
+            <Text style={styles.immersivePillText}>← Deck</Text>
+          </PressableScale>
+        </View>
+      )}
+      <StatusBar hidden={immersive} style="light" />
     </View>
   );
 }
@@ -1583,6 +1600,11 @@ const styles = StyleSheet.create({
   // paddingBottom keeps bottom-anchored content (the Apps/Snippets hint lines)
   // clear of the home indicator.
   deck: { flex: 1, paddingTop: 64, paddingHorizontal: 16, paddingBottom: 24 },
+  // Landscape panel: edge to edge (the page keeps clear of the camera and home bar itself).
+  deckImmersive: { paddingTop: 0, paddingHorizontal: 0, paddingBottom: 0 },
+  immersiveBar: { position: "absolute", right: 52, bottom: Platform.OS === "ios" ? 16 : 6, flexDirection: "row", gap: 8 },
+  immersivePill: { backgroundColor: "rgba(20,20,23,0.72)", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: "rgba(255,255,255,0.14)" },
+  immersivePillText: { color: "rgba(255,255,255,0.82)", fontSize: 12, fontWeight: "500" },
   // Two stacked rows: identity/status, then controls. Keeping them on separate
   // rows means neither can crowd the other out as controls come and go.
   header: { flexDirection: "column", marginBottom: 16, gap: 12 },
