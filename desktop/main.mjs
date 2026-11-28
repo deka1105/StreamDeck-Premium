@@ -33,11 +33,12 @@ if (process.env.DECK_USER_DATA) app.setPath("userData", process.env.DECK_USER_DA
 const HOST_PORT = process.env.DECK_PORT ? Number(process.env.DECK_PORT) : undefined;
 const LOCAL_PORT = process.env.DECK_LOCAL_PORT ? Number(process.env.DECK_LOCAL_PORT) : 8789;
 
-// Only one host may bind the port; a second launch just re-opens the pair window.
+// Only one host may bind the port; a second launch re-opens a window in the
+// running one: the editor with `--editor`, otherwise the pair window.
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on("second-instance", () => createPairWindow());
+  app.on("second-instance", (_e, argv) => (argv.includes("--editor") ? createEditorWindow() : createPairWindow()));
 }
 
 let host;
@@ -342,6 +343,7 @@ app.whenReady().then(async () => {
   tray = new Tray(icon.isEmpty() ? nativeImage.createEmpty() : icon);
   tray.setToolTip("streamPhoneDeck host");
   tray.setContextMenu(buildTrayMenu());
+  if (process.argv.includes("--editor")) createEditorWindow();
 
   ipcMain.handle("pairing:start", async () => {
     const { payload, expiresAt } = host.startPairing();
