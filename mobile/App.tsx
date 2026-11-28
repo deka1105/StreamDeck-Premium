@@ -1602,7 +1602,7 @@ const styles = StyleSheet.create({
   deck: { flex: 1, paddingTop: 64, paddingHorizontal: 16, paddingBottom: 24 },
   // Landscape panel: edge to edge (the page keeps clear of the camera and home bar itself).
   deckImmersive: { paddingTop: 0, paddingHorizontal: 0, paddingBottom: 0 },
-  immersiveBar: { position: "absolute", right: 52, bottom: Platform.OS === "ios" ? 16 : 6, flexDirection: "row", gap: 8 },
+  immersiveBar: { position: "absolute", right: 86, bottom: Platform.OS === "ios" ? 16 : 6, flexDirection: "row", gap: 8 },
   immersivePill: { backgroundColor: "rgba(20,20,23,0.72)", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: "rgba(255,255,255,0.14)" },
   immersivePillText: { color: "rgba(255,255,255,0.82)", fontSize: 12, fontWeight: "500" },
   // Two stacked rows: identity/status, then controls. Keeping them on separate
