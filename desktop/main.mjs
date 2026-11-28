@@ -44,6 +44,7 @@ let host;
 let tray;
 let pairWindow;
 let appsWindow;
+let editorWindow;
 let edges;
 
 function createPairWindow() {
@@ -68,6 +69,75 @@ function createPairWindow() {
   pairWindow.loadFile(join(__dirname, "pair.html"));
   pairWindow.on("closed", () => {
     pairWindow = null;
+  });
+}
+
+// The layout editor in its own app window (not a browser tab): native title
+// bar area, a Dock / taskbar icon while it's open, and a native "discard
+// changes?" prompt. It's the same page the host serves on loopback, so the
+// live preview stays the real panel.
+const EDITOR_CHROME_CSS = {
+  // macOS: the traffic lights sit in the header; the header drags the window.
+  darwin: "header{padding-left:84px!important;-webkit-app-region:drag;min-height:52px}header button,header select,header input{-webkit-app-region:no-drag}",
+  // Windows: native min/max/close drawn over the header's right end.
+  win32: "header{padding-right:150px!important;-webkit-app-region:drag;min-height:44px}header button,header select,header input{-webkit-app-region:no-drag}",
+};
+
+function createEditorWindow() {
+  if (editorWindow && !editorWindow.isDestroyed()) {
+    editorWindow.show();
+    editorWindow.focus();
+    return;
+  }
+  const mac = process.platform === "darwin";
+  const win = process.platform === "win32";
+  editorWindow = new BrowserWindow({
+    width: 1320,
+    height: 840,
+    minWidth: 980,
+    minHeight: 620,
+    title: "DeskAssist — Panel layout",
+    backgroundColor: "#0b0b0e",
+    show: false,
+    ...(mac ? { titleBarStyle: "hiddenInset", trafficLightPosition: { x: 18, y: 18 } } : {}),
+    ...(win ? { titleBarStyle: "hidden", titleBarOverlay: { color: "#0e0e11", symbolColor: "#f2f2f3", height: 44 } } : {}),
+    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
+  });
+  const origin = `http://127.0.0.1:${LOCAL_PORT}`;
+  const wc = editorWindow.webContents;
+  // Stay on the editor: anything else opens in the browser, never in this window.
+  wc.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//.test(url)) shell.openExternal(url);
+    return { action: "deny" };
+  });
+  wc.on("will-navigate", (e, url) => {
+    if (!url.startsWith(`${origin}/editor/`)) {
+      e.preventDefault();
+      if (/^https?:\/\//.test(url)) shell.openExternal(url);
+    }
+  });
+  wc.on("dom-ready", () => {
+    const css = EDITOR_CHROME_CSS[process.platform];
+    if (css) wc.insertCSS(css).catch(() => {});
+  });
+  // The editor asks before leaving with unsaved changes; show that natively.
+  wc.on("will-prevent-unload", (e) => {
+    const choice = dialog.showMessageBoxSync(editorWindow, {
+      type: "question",
+      buttons: ["Keep editing", "Discard changes"],
+      defaultId: 0,
+      cancelId: 0,
+      message: "You have unsaved changes to the panel layout.",
+      detail: "Discard them and close the editor?",
+    });
+    if (choice === 1) e.preventDefault(); // allow the close
+  });
+  editorWindow.once("ready-to-show", () => editorWindow.show());
+  editorWindow.loadURL(`${origin}/editor/`);
+  if (mac) app.dock?.show?.();
+  editorWindow.on("closed", () => {
+    editorWindow = null;
+    if (mac) app.dock?.hide?.(); // back to a menu-bar utility
   });
 }
 
@@ -137,7 +207,8 @@ function buildTrayMenu() {
     { label: `Host: ${host.name} · port ${host.port}`, enabled: false },
     { type: "separator" },
     { label: "Pair a phone…", click: createPairWindow },
-    { label: "Edit panel layout…", click: () => shell.openExternal(`http://127.0.0.1:${LOCAL_PORT}/editor/`) },
+    { label: "Edit panel layout…", click: createEditorWindow },
+    { label: "Edit layout in browser", click: () => shell.openExternal(`http://127.0.0.1:${LOCAL_PORT}/editor/`) },
     { label: "Recalibrate desk edges", click: () => edges?.recalibrate() },
     { label: "Open panel in browser", click: () => shell.openExternal(`http://127.0.0.1:${LOCAL_PORT}/panel/?device=monitor`) },
     { label: "Paired devices", submenu: deviceItems },
