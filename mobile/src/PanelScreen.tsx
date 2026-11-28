@@ -71,7 +71,10 @@ export function PanelScreen({
   onDeckPress,
   hosts = [],
   onSwitchHost,
+  immersive = false,
 }: {
+  /** Landscape desk-display mode: no rounded frame, edge to edge. */
+  immersive?: boolean;
   pairing: Pairing;
   deck?: PanelDeck;
   /** Runs a tile exactly as the deck screen would. Resolves ok=false on failure. */
@@ -272,7 +275,7 @@ export function PanelScreen({
   );
 
   return (
-    <View style={styles.wrap}>
+    <View style={[styles.wrap, immersive && styles.wrapImmersive]}>
       <WebView
         ref={web}
         source={{ html: PANEL_HTML }}
@@ -300,5 +303,6 @@ export function PanelScreen({
 
 const styles = StyleSheet.create({
   wrap: { flex: 1, borderRadius: 16, overflow: "hidden", backgroundColor: color.bg },
+  wrapImmersive: { borderRadius: 0 },
   web: { flex: 1, backgroundColor: color.bg },
 });
