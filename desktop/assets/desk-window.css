@@ -1,0 +1,82 @@
+/* The Desk look for the desktop app's small windows (pair, allowed apps).
+   Loaded after each window's own <style>, so these rules win. On macOS the
+   window itself is native vibrancy (main.mjs), so the page background is
+   only a light tint over it; elsewhere it falls back to a solid graphite. */
+
+:root {
+  --ink: #f2f2f3;
+  --ink-2: rgba(255, 255, 255, 0.68);
+  --ink-3: rgba(255, 255, 255, 0.46);
+  --line: rgba(255, 255, 255, 0.1);
+  --raised: rgba(255, 255, 255, 0.07);
+  --accent: #f2a93b;
+  --ok: #4cc38a;
+  --bad: #e5484d;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body {
+  background: #111114;
+  color: var(--ink);
+  font: 13px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  padding: 24px 22px;
+}
+/* Native glass behind the page (set by main.mjs as data-vibrancy="1"). */
+html[data-vibrancy="1"] body { background: rgba(14, 14, 17, 0.55); }
+
+h1 { font-size: 17px; font-weight: 500; letter-spacing: 0; margin: 0 0 4px; }
+.sub { color: var(--ink-2); font-size: 12px; margin-bottom: 18px; }
+
+.card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.qr-wrap img { border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
+
+.row .k, .devices h2, .count, .empty, .hint, .device .meta { color: var(--ink-3); }
+.row .v { font-family: var(--mono); color: var(--ink-2); }
+.devices h2 { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 400; }
+.hint { font-size: 11px; }
+
+/* Status: a small light and plain words, no glow. */
+.status { font-weight: 400; color: var(--ink-2); }
+.dot { width: 6px; height: 6px; background: var(--accent); box-shadow: none; }
+.status.waiting { color: var(--accent); }
+.status.paired { color: var(--ink); }
+.status.paired .dot { background: var(--ok); box-shadow: none; }
+.count.warn { color: var(--accent); }
+.expired { color: var(--ink-2); }
+
+/* Buttons: off-white primary, glass secondary. */
+button {
+  font-weight: 500;
+  border-radius: 9px;
+  color: #121214;
+  background: rgba(242, 242, 243, 0.92);
+  border: 1px solid transparent;
+  transition: background-color 0.15s var(--ease), transform 0.15s var(--ease);
+}
+button:hover { background: #fff; }
+button:active { transform: scale(0.98); }
+button.ghost { background: var(--raised); color: var(--ink); border-color: var(--line); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+button.ghost:hover { background: rgba(255, 255, 255, 0.12); }
+button:focus-visible, input:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.5); outline-offset: 2px; }
+
+input { background: var(--raised); color: var(--ink); border: 1px solid var(--line); border-radius: 9px; }
+input::placeholder { color: var(--ink-3); }
+
+.device { background: var(--raised); border: 1px solid var(--line); }
+.device .name { font-weight: 500; }
+
+/* Allowed-apps list */
+.list { border-color: var(--line); background: rgba(0, 0, 0, 0.12); }
+.row:hover { background: rgba(255, 255, 255, 0.05); }
+.row .name { color: var(--ink-2); }
+.row.on .name { color: var(--ink); font-weight: 500; }
+.toggle { background: rgba(255, 255, 255, 0.14); }
+.row.on .toggle { background: var(--ok); }
+.knob { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
