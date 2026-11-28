@@ -15,9 +15,17 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-/** Where the built panel lives: packaged copy first, then the repo build. */
+/**
+ * Where the built panel lives. In a source checkout the repo build is the
+ * truth (the packaged copy in desktop/panel-dist is a git-ignored snapshot
+ * that goes stale between `npm run panel:copy` runs); a packaged app has only
+ * its copy.
+ */
 export function findPanelDist() {
-  const candidates = [join(here, "..", "panel-dist"), join(here, "..", "..", "panel", "dist")];
+  const repo = join(here, "..", "..", "panel", "dist");
+  const packaged = join(here, "..", "panel-dist");
+  const fromSource = existsSync(join(here, "..", "..", "panel", "build.mjs"));
+  const candidates = fromSource ? [repo, packaged] : [packaged, repo];
   return candidates.find((d) => existsSync(join(d, "panel.html"))) ?? candidates[candidates.length - 1];
 }
 

@@ -12,7 +12,7 @@ export function renderEdges(root, { state, h, change }) {
   const e = s.edges;
   e.base ??= { left: "volume", right: "none", corners: { tl: "timer", tr: "none", bl: "appearance", br: "music" }, dock: [], launcher: [] };
   e.base.corners ??= {};
-  e.style ??= { look: "glass", tint: "#0f172a", accent: "#38bdf8", opacity: 0.72, frost: 18, highlight: 0.18 };
+  e.style ??= { look: "glass", tint: "#141417", accent: "#ececee", opacity: 0.72, frost: 18, highlight: 0.18 };
   e.profiles ??= [];
 
   const sel = (id, opts, value, set, blank = false) => {

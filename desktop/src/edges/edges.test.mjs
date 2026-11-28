@@ -86,7 +86,7 @@ test("profiles per frontmost app, settings cleaned", () => {
   assert.equal(e.base.right, "none");
   assert.equal(e.base.corners.tl, "timer", "invalid → default");
   assert.deepEqual(e.base.dock, ["Safari", "Notes"]);
-  assert.equal(e.style.tint, "#0f172a");
+  assert.equal(e.style.tint, "#141417");
   assert.equal(e.style.frost, 40);
   assert.equal(e.floating.length, 1);
   const base = effectiveProfile(e, "Safari");
