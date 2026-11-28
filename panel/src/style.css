@@ -1016,3 +1016,6 @@ body[data-font="mono"] .w-title { letter-spacing: 0; }
 .al-more { margin-left: auto; font-size: 11px; }
 .w-alerts .list { display: none; }
 @container (min-height: 220px) { .w-alerts .list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; } .al-actions { margin-top: 10px; } }
+.w-clock[data-align="left"] { align-items: flex-start; text-align: left; padding-left: calc(var(--pad) * 0.5); }
+.w.bare > .w-clock .clock-time { font-size: clamp(18px, min(62cqh, 26cqw), 260px); }
+.w.bare > .w-clock .clock-date { font-size: clamp(12px, min(10cqh, 4.6cqw), 28px); }

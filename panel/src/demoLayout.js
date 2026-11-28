@@ -10,10 +10,11 @@ export const DEMO_LAYOUT = {
       id: "home",
       name: "Home",
       widgets: [
-        { id: "clock", type: "clock", x: 0, y: 0, w: 6, h: 3, options: {} },
-        { id: "cpu", type: "metric", x: 6, y: 0, w: 3, h: 3, options: { source: "cpu" } },
-        { id: "mem", type: "metric", x: 9, y: 0, w: 3, h: 3, options: { source: "mem" } },
-        { id: "deck", type: "deck", x: 0, y: 3, w: 12, h: 3, options: {} },
+        { id: "clock", type: "clock", x: 0, y: 0, w: 5, h: 2, options: { align: "left", card: false }, portrait: { x: 0, y: 0, w: 6, h: 3 } },
+        { id: "waiting", type: "agentalerts", x: 0, y: 2, w: 5, h: 2, options: {}, portrait: { x: 0, y: 3, w: 6, h: 2 } },
+        { id: "cpu", type: "chart", x: 5, y: 0, w: 4, h: 4, options: { source: "cpu", window: "300" }, portrait: { x: 0, y: 5, w: 6, h: 3 } },
+        { id: "mem", type: "metric", x: 9, y: 0, w: 3, h: 4, options: { source: "mem" }, portrait: { x: 0, y: 8, w: 6, h: 2 } },
+        { id: "deck", type: "deck", x: 0, y: 4, w: 12, h: 2, options: {}, portrait: { x: 0, y: 10, w: 6, h: 2 } },
       ],
     },
     {
