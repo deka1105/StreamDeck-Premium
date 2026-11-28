@@ -194,6 +194,11 @@ function boot() {
   }
 
   const prompts = createPromptCard(document.getElementById("prompts"), bridge);
+  // The Desk look's lamp glows brighter while an agent is waiting for you.
+  store.on("alerts", (d) => {
+    const n = (d?.alerts?.length ?? 0) + (d?.prompts?.length ?? 0);
+    document.body.dataset.attention = n ? "1" : "";
+  });
   const switcher = createSwitcher({
     gotoId: (id) => gotoId(id),
     currentPageId: () => pages()[index]?.id ?? null,
