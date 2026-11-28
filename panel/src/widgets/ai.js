@@ -92,7 +92,7 @@ function bar(label, w, fullAt, windowMs) {
   const mark = pace ? `<s class="q-mark" style="left:${pace.elapsed}%"></s>` : "";
   // Full before the reset → say when; otherwise say where it lands at reset.
   const fullFirst = fullAt && (!w.resetsAt || fullAt < w.resetsAt);
-  const paceText = fullFirst ? ` · at this pace full in ${until(fullAt)}` : pace?.projected ? ` · ~${Math.round(pace.projected)}% by reset at this pace` : "";
+  const paceText = fullFirst ? ` · at this pace full in ${until(fullAt)}` : pace?.projected ? ` · ~${Math.round(pace.projected)}% at reset` : "";
   return `<div class="quota-row" data-level="${level(pct)}"><div class="kv"><span class="k">${label}</span><span class="v">${Math.round(pct)}%</span></div><div class="minibar q-bar"><i style="width:${pct}%"></i>${proj}${mark}</div><div class="muted quota-sub">${w.resetsAt ? `resets in ${until(w.resetsAt)}` : ""}${paceText}</div></div>`;
 }
 
