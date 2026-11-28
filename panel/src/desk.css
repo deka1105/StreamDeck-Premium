@@ -160,6 +160,8 @@ body[data-preset="desk"] .net-head,
 body[data-preset="desk"] .ly-line { font-weight: 500; }
 body[data-preset="desk"] .q-text { font-style: normal; }
 
+body[data-preset="desk"] b { font-weight: 600; }
+
 /* ---- bars, gauges, charts: neutral; the accent marks what needs you ------- */
 body[data-preset="desk"] .metric-bar,
 body[data-preset="desk"] .minibar,
@@ -222,6 +224,7 @@ body[data-preset="desk"] #banner {
 /* Portrait: the demo label moves to the top so it never meets the dots. */
 @media (orientation: portrait) {
   body[data-preset="desk"] #banner { bottom: auto; top: max(4px, env(safe-area-inset-top)); }
+  body[data-preset="desk"] #banner:not([hidden]) ~ #pages .page { padding-top: calc(max(var(--page-pad), env(safe-area-inset-top)) + 16px); }
 }
 body[data-preset="desk"] #status {
   top: auto;

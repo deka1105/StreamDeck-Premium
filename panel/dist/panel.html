@@ -1007,7 +1007,7 @@ body[data-font="mono"] .w-title { letter-spacing: 0; }
 .ico.ok { color: var(--success); }
 .ico.bad { color: var(--danger); }
 .ico.need { color: var(--accent); }
-.sess-orb { width: 24px; height: 24px; flex: none; color: var(--ink); }
+.sess-orb { width: 22px; height: 22px; flex: none; color: var(--ink); }
 .sess-row[data-state="permission"] .sess-orb, .sess-row[data-state="input"] .sess-orb, .sess-row[data-state="question"] .sess-orb { color: var(--accent); }
 .sess-row[data-state="idle"] .sess-orb, .sess-row[data-state="finished"] .sess-orb { color: var(--ink-dim); }
 .pr-row > span:first-child { display: inline-flex; }
@@ -1016,6 +1016,7 @@ body[data-font="mono"] .w-title { letter-spacing: 0; }
 .al-led { width: 6px; height: 6px; border-radius: 3px; background: var(--ink-faint); }
 .w-alerts[data-on="1"] .al-led { background: var(--accent); }
 .w-alerts[data-on="1"] .al-title { color: var(--accent); }
+.w-alerts > * { flex: none; }
 .al-proj { font-weight: 600; font-size: clamp(14px, 7cqmin, 20px); margin-top: 2px; }
 .al-msg { font-size: clamp(11px, 4.5cqmin, 13px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .al-actions { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 8px; }
@@ -1023,7 +1024,7 @@ body[data-font="mono"] .w-title { letter-spacing: 0; }
 .w-alerts .list { display: none; }
 @container (min-height: 220px) { .w-alerts .list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; } .al-actions { margin-top: 10px; } }
 .w-clock[data-align="left"] { align-items: flex-start; text-align: left; padding-left: calc(var(--pad) * 0.5); }
-.w.bare > .w-clock .clock-time { font-size: clamp(18px, min(62cqh, 26cqw), 260px); }
+.w.bare > .w-clock .clock-time { font-size: clamp(18px, min(66cqh, 34cqw), 260px); }
 .w.bare > .w-clock .clock-date { font-size: clamp(12px, min(10cqh, 4.6cqw), 28px); }
 
 /* ==========================================================================
@@ -1247,6 +1248,10 @@ body[data-preset="desk"] #banner {
   font: 400 11px/16px var(--mono);
   color: var(--ink-faint);
 }
+/* Portrait: the demo label moves to the top so it never meets the dots. */
+@media (orientation: portrait) {
+  body[data-preset="desk"] #banner { bottom: auto; top: max(4px, env(safe-area-inset-top)); }
+}
 body[data-preset="desk"] #status {
   top: auto;
   bottom: calc(max(8px, env(safe-area-inset-bottom)) + 5px);
@@ -1381,7 +1386,9 @@ body[data-preset="desk"] .w-alerts .al-title { font: 400 12px var(--mono); }
 body[data-preset="desk"] .al-allow { background: var(--accent); color: #1a1206; border-color: transparent; }
 body[data-preset="desk"] .w-meta { font-family: var(--mono); color: var(--ink-faint); }
 body[data-preset="desk"] .pr-badge.w-meta { color: var(--accent); }
-body[data-preset="desk"] .sess-row { padding: 8px 2px; gap: 12px; }
+body[data-preset="desk"] .sess-row { padding: 4px 2px; gap: 10px; }
+body[data-preset="desk"] .w-head .w-title { margin-bottom: 6px; }
+@container (min-height: 200px) { body[data-preset="desk"] .sess-row { padding: 8px 2px; } }
 body[data-preset="desk"] .sess-row[data-state="permission"],
 body[data-preset="desk"] .sess-row[data-state="input"],
 body[data-preset="desk"] .sess-row[data-state="question"] { background: rgba(242, 169, 59, 0.08); border-radius: 10px; padding-left: 8px; padding-right: 8px; }
