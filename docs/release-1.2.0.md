@@ -7,7 +7,9 @@
 - [ ] 1.1.0 review resolved (check App Store Connect), then merge `panel-parity` → `main`.
 - [ ] Privacy policy: `site/privacy.html` already lists everything 1.2 adds. Update its "Effective" date on the day it ships (the site publishes from `main`).
 - [ ] App Store Connect privacy answers: unchanged. The app still collects nothing. Every lookup is made by the user's own computer, and the Android-only features stay between the phone and that computer.
-- [ ] iOS build: `eas build -p ios` (or the usual flow). Check the demo panel on a real iPhone.
+- [ ] iOS build: `eas build -p ios` (or the usual flow). Check the demo panel on a real iPhone, **in both orientations**: 1.2 lets the Panel screen turn to landscape (`expo-screen-orientation`; app.json `orientation: "default"`), while the deck and settings stay upright on phones.
+- [ ] Desktop: run `npm run panel:copy` in `desktop/` right before packaging, so the app ships the current panel and editor (the copy is not refreshed by `npm run build`).
+- [ ] App Store screenshots: the panel has a new look (the Desk preset). Retake the panel shots if they're used.
 - [ ] Android: Play policy review for notification-listener access and the HOME intent filter (both opt-in). See docs/ANDROID-CHECKS.md.
 - [ ] Desktop: `npm run dist:mac:release` (signing + notarization secrets needed) and `npm run dist:win` on Windows (builds the native helper first). Attach both to the download page.
 - [ ] Owner live checks still open: docs/CONTROL-DECK-CHECKS.md, docs/ANDROID-CHECKS.md, docs/desk-edges.md, docs/printers.md, docs/creative-apps.md.
