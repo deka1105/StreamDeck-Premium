@@ -43,8 +43,8 @@ export function cleanEdges(raw = {}) {
     timerMinutes: num(raw.timerMinutes, 1, 60, 25),
     style: {
       look: s.look === "minimal" ? "minimal" : "glass",
-      tint: HEX.test(s.tint ?? "") ? s.tint : "#0f172a",
-      accent: HEX.test(s.accent ?? "") ? s.accent : "#38bdf8",
+      tint: HEX.test(s.tint ?? "") ? s.tint : "#141417",
+      accent: HEX.test(s.accent ?? "") ? s.accent : "#ececee",
       opacity: num(s.opacity, 0.2, 1, 0.72),
       frost: num(s.frost, 0, 40, 18),
       highlight: num(s.highlight, 0, 0.6, 0.18),

@@ -28,10 +28,10 @@ const ICON = { volume: "🔊", brightness: "☀︎", appearance: "◐", output: 
 function applyStyle() {
   const s = cfg.style ?? {};
   const r = document.documentElement.style;
-  r.setProperty("--tint", s.tint ?? "#0f172a");
+  r.setProperty("--tint", s.tint ?? "#141417");
   r.setProperty("--glass", String(s.opacity ?? 0.72));
   r.setProperty("--frost", `${s.frost ?? 18}px`);
-  r.setProperty("--accent", s.accent ?? "#38bdf8");
+  r.setProperty("--accent", s.accent ?? "#ececee");
   r.setProperty("--hl", String(s.highlight ?? 0.18));
   document.body.dataset.look = s.look ?? "glass";
 }
