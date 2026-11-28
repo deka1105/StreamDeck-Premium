@@ -256,7 +256,25 @@ function refresh() {
   if (pairWindow && !pairWindow.isDestroyed()) pairWindow.webContents.send("devices:changed");
 }
 
+// Standard app menu, so ⌘C / ⌘V / ⌘Z / ⌘W (Ctrl on Windows) work in the editor's fields.
+function setAppMenu() {
+  Menu.setApplicationMenu(
+    Menu.buildFromTemplate([
+      ...(process.platform === "darwin" ? [{ role: "appMenu" }] : []),
+      { role: "editMenu" },
+      { role: "viewMenu", submenu: [{ role: "reload" }, { role: "resetZoom" }, { role: "zoomIn" }, { role: "zoomOut" }, { type: "separator" }, { role: "togglefullscreen" }] },
+      { role: "windowMenu" },
+    ]),
+  );
+}
+
+// Clicking the Dock icon brings the editor back to the front.
+app.on("activate", () => {
+  if (editorWindow && !editorWindow.isDestroyed()) editorWindow.show();
+});
+
 app.whenReady().then(async () => {
+  setAppMenu();
   app.dock?.hide?.(); // menu-bar utility, no dock icon
 
   const dir = join(app.getPath("userData"), "data");
