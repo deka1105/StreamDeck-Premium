@@ -111,7 +111,7 @@ export const aiquota = {
       if (!l || (!l.five && !l.week))
         return (el.innerHTML = `<div class="w-title">${name} limits</div><div class="muted">${which === "claude" ? "Turn on the Claude Code link in the editor (Settings › AI & code). Limits appear after your next message in Claude Code." : "Appear after Codex's next reply."}</div>`);
       const stale = l.at && Date.now() - l.at > 10 * 60_000 ? `<div class="muted quota-sub">as of ${new Date(l.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>` : "";
-      el.innerHTML = `<div class="w-head"><div class="w-title">${name} limits</div><span class="muted w-meta" title="The tick marks how much of the window has passed">| = time gone</span></div>${bar("5-hour", l.five, l.fiveFullAt, 5 * 3600_000)}${bar("Weekly", l.week, l.weekFullAt, 7 * 86400_000)}${stale}`;
+      el.innerHTML = `<div class="w-title" title="The tick on each bar marks how much of the window has passed; the stripes show where you'll be at reset">${name} limits</div>${bar("5-hour", l.five, l.fiveFullAt, 5 * 3600_000)}${bar("Weekly", l.week, l.weekFullAt, 7 * 86400_000)}${stale}`;
     });
   },
 };

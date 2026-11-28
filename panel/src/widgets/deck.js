@@ -7,6 +7,19 @@
 //   deck.press  { id } → { ok, error? }
 // Both are answered by the phone app (or the demo), never by the computer.
 
+import { icon } from "../icons.js";
+
+const KEY = { cmd: "⌘", command: "⌘", meta: "⌘", win: "⊞", ctrl: "⌃", control: "⌃", shift: "⇧", alt: "⌥", opt: "⌥", option: "⌥", return: "⏎", enter: "⏎", tab: "⇥", esc: "Esc", escape: "Esc", space: "Space", delete: "⌫", backspace: "⌫", up: "↑", down: "↓", left: "←", right: "→" };
+/** "cmd+shift+4" → ["⌘", "⇧", "4"]. Pure. */
+export function keycaps(combo) {
+  return String(combo ?? "")
+    .split("+")
+    .map((k) => k.trim().toLowerCase())
+    .filter(Boolean)
+    .slice(0, 4)
+    .map((k) => KEY[k] ?? (k.length === 1 ? k.toUpperCase() : k[0].toUpperCase() + k.slice(1)));
+}
+
 function columnsFor(n, boxW, boxH) {
   if (n <= 0) return 1;
   let best = 1;
@@ -67,6 +80,14 @@ export default {
           face.textContent = t.icon || "•";
         }
         b.appendChild(face);
+        // A quiet hint of what the tile does: keycaps for shortcuts, ↗ for links.
+        const caps = keycaps(t.combo);
+        if (caps.length || t.kind === "url") {
+          const hint = document.createElement("span");
+          hint.className = "deck-hint";
+          hint.innerHTML = caps.length ? caps.map((c) => `<kbd>${c.replace(/[&<>]/g, "")}</kbd>`).join("") : icon("external");
+          b.appendChild(hint);
+        }
         if (ctx.options.labels) {
           const label = document.createElement("span");
           label.className = "deck-label";
