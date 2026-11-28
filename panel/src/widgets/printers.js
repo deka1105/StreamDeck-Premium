@@ -2,6 +2,8 @@
 // and a compact single-printer widget. Data comes from the computer (the
 // phone never talks to a printer).
 
+import { icon } from "../icons.js";
+
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const STATE = { printing: "Printing", paused: "Paused", idle: "Idle", finished: "Finished", error: "Error", busy: "Preparing", offline: "Offline" };
 const t = (v) => (v === null || v === undefined ? "—" : `${Math.round(v)}°`);
@@ -28,7 +30,7 @@ function card(p, { compact = false } = {}) {
   return `<div class="pr-card" data-state="${esc(p.state)}" data-id="${esc(p.id)}">
     <div class="pr-head"><span class="pr-name">${esc(p.name)}</span><span class="pr-state">${STATE[p.state] ?? esc(p.state)}</span></div>
     ${compact ? "" : `<div class="muted pr-brand">${esc(p.model || p.brandName || "")}</div>`}
-    <div class="pr-main">${active || p.state === "finished" ? `<div class="pr-progress">${ring(p.state === "finished" ? 100 : p.pct)}<span class="pr-pct">${p.state === "finished" ? "✓" : `${p.pct ?? 0}<small>%</small>`}</span></div>` : `<div class="pr-idle">${p.state === "offline" ? "⏻" : "◎"}</div>`}
+    <div class="pr-main">${active || p.state === "finished" ? `<div class="pr-progress">${ring(p.state === "finished" ? 100 : p.pct)}<span class="pr-pct">${p.state === "finished" ? "✓" : `${p.pct ?? 0}<small>%</small>`}</span></div>` : `<div class="pr-idle">${icon(p.state === "offline" ? "power" : "target")}</div>`}
       <div class="pr-info">${active ? `<div class="pr-left">${left(p.remainingMin)}</div><div class="muted pr-eta">${p.remainingMin ? `Done ≈ ${eta(p.remainingMin)}` : ""}</div>` : ""}${p.layers ? `<div class="pr-layer">Layer ${p.layer ?? 0} / ${p.layers}</div>` : ""}${p.file ? `<div class="muted pr-file">${esc(p.file)}</div>` : ""}${p.error ? `<div class="pr-error">${esc(p.error)}</div>` : ""}${p.state === "offline" ? "" : temps}${slots}</div>
     </div>
   </div>`;

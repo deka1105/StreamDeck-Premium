@@ -1,5 +1,7 @@
 // Stage 7 widgets: now playing, volume, radio, synced lyrics, media server.
 
+import { icon } from "../icons.js";
+
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const mmss = (s) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "—");
 
@@ -10,10 +12,13 @@ export function livePosition(m, now = Date.now()) {
   return Number.isFinite(m.duration) ? Math.min(p, m.duration) : p;
 }
 
+const ICONS = new Set(["prev", "next", "playpause", "volumeLow", "volumeX"]);
 function btn(label, cls, onclick, aria) {
   const b = document.createElement("button");
   b.className = `mbtn ${cls}`;
-  b.textContent = label;
+  // Known icon names draw as line icons; anything else is plain text.
+  if (ICONS.has(label)) b.innerHTML = icon(label);
+  else b.textContent = label;
   b.dataset.noSwipe = "";
   if (aria) b.setAttribute("aria-label", aria);
   b.addEventListener("click", onclick);
@@ -46,9 +51,9 @@ export const nowplaying = {
     let artId = null;
     const send = (command, value) => ctx.request("media.control", { command, value }).catch(() => {});
     $(".np-ctrls").append(
-      btn("⏮", "", () => send("previous"), "Previous"),
-      btn("⏯", "big", () => send("playpause"), "Play or pause"),
-      btn("⏭", "", () => send("next"), "Next"),
+      btn("prev", "", () => send("previous"), "Previous"),
+      btn("playpause", "big", () => send("playpause"), "Play or pause"),
+      btn("next", "", () => send("next"), "Next"),
     );
     $(".np-seek").addEventListener("click", (e) => {
       if (!m?.canSeek || !m.duration) return;
@@ -100,7 +105,7 @@ export const nowplaying = {
       const vol = document.createElement("div");
       vol.className = "np-vol";
       vol.dataset.noSwipe = "";
-      vol.innerHTML = `<button class="mbtn np-mute" aria-label="Mute">🔈</button><input type="range" min="0" max="100" step="1" aria-label="Volume">`;
+      vol.innerHTML = `<button class="mbtn np-mute" aria-label="Mute">${icon("volumeLow")}</button><input type="range" min="0" max="100" step="1" aria-label="Volume">`;
       el.querySelector(".np-body").append(vol);
       volumeControl(vol, ctx, () => m);
     }
@@ -137,7 +142,7 @@ function volumeControl(box, ctx, current) {
   mute.addEventListener("click", () => ctx.request("media.control", { command: "mute" }).catch(() => {}));
   ctx.subscribe("media", (m) => {
     if (!dragging && Number.isFinite(m?.volume)) range.value = String(m.volume);
-    mute.textContent = m?.muted ? "🔇" : "🔈";
+    mute.innerHTML = icon(m?.muted ? "volumeX" : "volumeLow");
     box.dataset.muted = m?.muted ? "1" : "";
     void current;
   });
@@ -149,7 +154,7 @@ export const volume = {
   needs: () => ["media"],
   mount(el, ctx) {
     el.classList.add("w-volume");
-    el.innerHTML = `<div class="vol-row" data-no-swipe><button class="mbtn vol-mute" aria-label="Mute">🔈</button><input type="range" min="0" max="100" step="1" aria-label="Volume"><span class="vol-num"></span></div>`;
+    el.innerHTML = `<div class="vol-row" data-no-swipe><button class="mbtn vol-mute" aria-label="Mute">${icon("volumeLow")}</button><input type="range" min="0" max="100" step="1" aria-label="Volume"><span class="vol-num"></span></div>`;
     volumeControl(el.querySelector(".vol-row"), ctx, () => null);
     ctx.subscribe("media", (m) => (el.querySelector(".vol-num").textContent = Number.isFinite(m?.volume) ? `${m.volume}%` : "—"));
   },
@@ -180,7 +185,7 @@ export const radio = {
         ...stations.map((s, i) => {
           const b = document.createElement("button");
           b.className = `rd-row${playing === s.name ? " on" : ""}`;
-          b.innerHTML = `<span>${playing === s.name ? "■" : "▶"}</span><span class="rd-name"></span>`;
+          b.innerHTML = `<span>${icon(playing === s.name ? "stop" : "play")}</span><span class="rd-name"></span>`;
           b.querySelector(".rd-name").textContent = s.name;
           b.addEventListener("click", async () => {
             msg.textContent = "";
@@ -298,7 +303,7 @@ export const mediaserver = {
         <div class="muted ms-dev">${esc(s.device)}${s.user ? ` · ${esc(s.user)}` : ""} · ${s.state}</div><div class="np-ctrls"></div></div></div>`;
       if (s.canControl && srv.type === "jellyfin") {
         const send = (command) => ctx.request("mediaServer.control", { server: srv.id, session: s.id, command });
-        el.querySelector(".np-ctrls").append(btn("⏮", "", () => send("previous")), btn("⏯", "big", () => send("playpause")), btn("⏭", "", () => send("next")));
+        el.querySelector(".np-ctrls").append(btn("prev", "", () => send("previous")), btn("playpause", "big", () => send("playpause")), btn("next", "", () => send("next")));
       }
       const img = el.querySelector(".ms-poster img");
       if (posterFor === s.id && posterSrc) img.src = posterSrc; // the card redraws every few seconds; fetch the poster once

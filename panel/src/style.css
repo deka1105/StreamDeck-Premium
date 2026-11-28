@@ -1020,3 +1020,9 @@ body[data-font="mono"] .w-title { letter-spacing: 0; }
 .w-clock[data-align="left"] { align-items: flex-start; text-align: left; padding-left: calc(var(--pad) * 0.5); }
 .w.bare > .w-clock .clock-time { font-size: clamp(18px, min(66cqh, 34cqw), 260px); }
 .w.bare > .w-clock .clock-date { font-size: clamp(12px, min(10cqh, 4.6cqw), 28px); }
+/* Line icons inside buttons and tiles take the button's text colour and size. */
+.cd-ico .ico, .ha-ico .ico, .ptt-ico .ico, .ibtn .ico, .mbtn .ico, .chip .ico, .rd-row .ico, .br-name .ico, .dv-head .ico, .mx-ico .ico, .fc-icon .ico, .wx-icon .ico, .pr-idle .ico, .mx-mute .ico, .dv-mute .ico { color: inherit; width: 1em; height: 1em; vertical-align: -0.15em; }
+.mbtn .ico { width: 0.95em; height: 0.95em; }
+.ha-tile .ha-ico { filter: none; color: var(--ink-dim); }
+.ha-tile.on .ha-ico { color: var(--warn); }
+.ibtn { display: inline-grid; place-items: center; }
