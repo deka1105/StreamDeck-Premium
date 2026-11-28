@@ -14,6 +14,7 @@ import {
   TextInput,
   View,
   type ViewStyle,
+  useWindowDimensions,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { CameraView, useCameraPermissions } from "expo-camera";
@@ -1011,7 +1012,8 @@ function DeckScreen({
   }
 
   return (
-    <View style={styles.deck}>
+    <View style={[styles.deck, immersive && styles.deckImmersive]}>
+      {!immersive && (
       <View style={styles.header}>
         {/* Own row: the status line reports every send result and must never be
             squeezed out by the controls below it. */}
@@ -1070,11 +1072,12 @@ function DeckScreen({
           )}
         </View>
       </View>
+      )}
 
       {/* Demo sessions say so, on every screen, for as long as they last — and
           the banner itself is the way out, so leaving the demo never means
           hunting for a control. */}
-      {isDemo(pairing) && (
+      {isDemo(pairing) && !immersive && (
         <PressableScale scaleTo={0.98} style={styles.demoBanner} accessibilityRole="button" onPress={() => { selectFeedback(); onAddHost(); }}>
           <Text style={styles.demoBannerText} numberOfLines={2}>
             Demo — a simulated Mac. Nothing is actually sent.
@@ -1086,6 +1089,7 @@ function DeckScreen({
       {view === "panel" ? (
         <Reveal style={{ flex: 1 }}>
           <PanelScreen
+            immersive={immersive}
             pairing={pairing}
             deck={panelDeck}
             onDeckPress={press}
