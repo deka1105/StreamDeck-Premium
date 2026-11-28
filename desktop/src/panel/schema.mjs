@@ -124,6 +124,7 @@ export function cleanDisplay(raw) {
   return {
     nav: NAVS.includes(r.nav) ? r.nav : "dots",
     badges: r.badges !== false,
+    effects: ["auto", "full", "lite"].includes(r.effects) ? r.effects : "auto",
     oledShift: r.oledShift === true,
     dimAfterMin: inRange(r.dimAfterMin, 0, 240) ?? 0,
     dimLevel: inRange(r.dimLevel, 0.1, 0.9) ?? 0.5,
