@@ -219,6 +219,10 @@ body[data-preset="desk"] #banner {
   font: 400 11px/16px var(--mono);
   color: var(--ink-faint);
 }
+/* Portrait: the demo label moves to the top so it never meets the dots. */
+@media (orientation: portrait) {
+  body[data-preset="desk"] #banner { bottom: auto; top: max(4px, env(safe-area-inset-top)); }
+}
 body[data-preset="desk"] #status {
   top: auto;
   bottom: calc(max(8px, env(safe-area-inset-bottom)) + 5px);
@@ -353,7 +357,9 @@ body[data-preset="desk"] .w-alerts .al-title { font: 400 12px var(--mono); }
 body[data-preset="desk"] .al-allow { background: var(--accent); color: #1a1206; border-color: transparent; }
 body[data-preset="desk"] .w-meta { font-family: var(--mono); color: var(--ink-faint); }
 body[data-preset="desk"] .pr-badge.w-meta { color: var(--accent); }
-body[data-preset="desk"] .sess-row { padding: 8px 2px; gap: 12px; }
+body[data-preset="desk"] .sess-row { padding: 4px 2px; gap: 10px; }
+body[data-preset="desk"] .w-head .w-title { margin-bottom: 6px; }
+@container (min-height: 200px) { body[data-preset="desk"] .sess-row { padding: 8px 2px; } }
 body[data-preset="desk"] .sess-row[data-state="permission"],
 body[data-preset="desk"] .sess-row[data-state="input"],
 body[data-preset="desk"] .sess-row[data-state="question"] { background: rgba(242, 169, 59, 0.08); border-radius: 10px; padding-left: 8px; padding-right: 8px; }

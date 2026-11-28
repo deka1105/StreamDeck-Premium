@@ -85,6 +85,28 @@
               "label": "CPU and memory"
             }
           ]
+        },
+        {
+          "key": "align",
+          "type": "choice",
+          "label": "Alignment",
+          "default": "center",
+          "choices": [
+            {
+              "value": "center",
+              "label": "Centred"
+            },
+            {
+              "value": "left",
+              "label": "Left"
+            }
+          ]
+        },
+        {
+          "key": "card",
+          "type": "bool",
+          "label": "Show on a card",
+          "default": true
         }
       ]
     },
