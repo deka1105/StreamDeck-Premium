@@ -50,7 +50,6 @@ import { ProfileSettings } from "./src/ProfileSettings";
 import { RunningApps } from "./src/RunningApps";
 import { SnippetLibrary } from "./src/SnippetLibrary";
 import { PanelScreen } from "./src/PanelScreen";
-import { holdPortrait, allowRotation } from "./src/orientation"; // TEMP
 import { AndroidSheet } from "./src/AndroidSheet";
 import { androidNative } from "./src/androidPhone";
 import { useDevLink, devPanelClicks, type DevLink } from "./src/devLink";
@@ -92,8 +91,6 @@ function fmtCountdown(total: number): string {
 }
 
 export default function App() {
-  // Upright everywhere except the Panel screen, which unlocks itself.
-  useEffect(() => { console.log("[orient-test] no lock"); void holdPortrait; void allowRotation; }, []); // TEMP orientation test
   const [hosts, setHosts] = useState<PairingsState | "loading">("loading");
   // True while "Pair another computer" is open on top of an existing pairing.
   const [addingHost, setAddingHost] = useState(false);
