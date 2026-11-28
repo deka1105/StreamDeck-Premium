@@ -58,7 +58,7 @@ function createPairWindow() {
     resizable: false,
     fullscreenable: false,
     title: "streamPhoneDeck — Pair a phone",
-    backgroundColor: "#0b1120",
+    ...deskWindowLook(),
     webPreferences: {
       preload: join(__dirname, "preload.cjs"),
       contextIsolation: true,
@@ -69,6 +69,13 @@ function createPairWindow() {
   pairWindow.on("closed", () => {
     pairWindow = null;
   });
+}
+
+// The Desk look's window material: native glass where the OS has it.
+function deskWindowLook() {
+  if (process.platform === "darwin") return { vibrancy: "under-window", visualEffectState: "active", backgroundColor: "#00000000" };
+  if (process.platform === "win32") return { backgroundMaterial: "acrylic", backgroundColor: "#111114" };
+  return { backgroundColor: "#111114" };
 }
 
 function createAppsWindow() {
@@ -83,7 +90,7 @@ function createAppsWindow() {
     resizable: false,
     fullscreenable: false,
     title: "streamPhoneDeck — Allowed apps",
-    backgroundColor: "#0b1120",
+    ...deskWindowLook(),
     webPreferences: { preload: join(__dirname, "preload.cjs"), contextIsolation: true, sandbox: true },
   });
   appsWindow.loadFile(join(__dirname, "apps.html"));
