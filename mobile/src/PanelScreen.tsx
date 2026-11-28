@@ -43,6 +43,8 @@ function deckPayload(deck: PanelDeck | undefined) {
       w: t.w ?? 1,
       h: t.h ?? 1,
       kind: t.action.type,
+      // Shown as keycaps on the panel's tile (the panel never sends keys itself).
+      combo: t.action.type === "keys" ? t.action.combo : undefined,
     })),
   };
 }

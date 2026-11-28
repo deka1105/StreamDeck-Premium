@@ -9,9 +9,9 @@ const DEMO_TILES = [
   { id: "t1", label: "Safari", icon: "🧭", color: "#0ea5e9", kind: "app" },
   { id: "t2", label: "Finder", icon: "📁", color: "#6366f1", kind: "app" },
   { id: "t3", label: "VS Code", icon: "💻", color: "#2563eb", kind: "app" },
-  { id: "t4", label: "Spotlight", icon: "🔍", color: "#9333ea", kind: "keys" },
-  { id: "t5", label: "Screenshot", icon: "📸", color: "#c026d3", kind: "keys" },
-  { id: "t6", label: "Lock", icon: "🔒", color: "#475569", kind: "keys" },
+  { id: "t4", label: "Spotlight", icon: "🔍", color: "#9333ea", kind: "keys", combo: "cmd+space" },
+  { id: "t5", label: "Screenshot", icon: "📸", color: "#c026d3", kind: "keys", combo: "cmd+shift+4" },
+  { id: "t6", label: "Lock", icon: "🔒", color: "#475569", kind: "keys", combo: "ctrl+cmd+q" },
   { id: "t7", label: "GitHub", icon: "🐙", color: "#374151", kind: "url" },
   { id: "t8", label: "Mute", icon: "🔇", color: "#ea580c", kind: "media" },
 ];
