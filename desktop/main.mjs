@@ -134,7 +134,15 @@ function createEditorWindow() {
     if (choice === 1) e.preventDefault(); // allow the close
   });
   editorWindow.once("ready-to-show", () => editorWindow.show());
-  editorWindow.loadURL(`${origin}/editor/`);
+  // The local server may still be starting (e.g. opened with --editor at launch):
+  // retry the load for a few seconds instead of leaving a blank window.
+  let tries = 0;
+  wc.on("did-fail-load", (_e, code, _desc, url, isMain) => {
+    if (!isMain || code === -3 /* aborted */ || tries >= 20 || !editorWindow || editorWindow.isDestroyed()) return;
+    tries++;
+    setTimeout(() => editorWindow?.loadURL(`${origin}/editor/`).catch(() => {}), 400);
+  });
+  editorWindow.loadURL(`${origin}/editor/`).catch(() => {});
   if (mac) app.dock?.show?.();
   editorWindow.on("closed", () => {
     editorWindow = null;
