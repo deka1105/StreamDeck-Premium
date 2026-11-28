@@ -1032,8 +1032,10 @@ body[data-preset="desk"] {
   --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.25);
   --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  background: var(--bg);
+  /* Transparent so the room layers (::before/::after) show; html keeps the base colour. */
+  background: transparent;
 }
+html:has(body[data-preset="desk"]) { background: #07080b; }
 
 /* ---- the room: lamp light on the left, monitor light on the right -------- */
 body[data-preset="desk"]::before,
@@ -1233,7 +1235,7 @@ body[data-preset="desk"] .w:has(> .w-deck) { background: transparent; border-col
 body[data-preset="desk"] .deck-grid { gap: var(--gap); }
 body[data-preset="desk"] .deck-tile {
   /* The tile's own colour survives as a faint tint of the glass. */
-  background: linear-gradient(180deg, color-mix(in srgb, var(--tile) 22%, rgba(255, 255, 255, 0.07)), rgba(255, 255, 255, 0.03));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tile) 14%, rgba(255, 255, 255, 0.07)), rgba(255, 255, 255, 0.03));
   border: 1px solid var(--line);
   border-radius: 14px;
   color: var(--ink);
