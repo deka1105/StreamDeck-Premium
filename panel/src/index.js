@@ -6,7 +6,7 @@ import { t, setLocale } from "./i18n.js";
 import { createLook } from "./look.js";
 import { createDisplay } from "./display.js";
 
-const DEFAULT_DISPLAY = { nav: "dots", badges: true, oledShift: false, dimAfterMin: 0, dimLevel: 0.5, followPcSleep: false, night: { mode: "off", from: "22:30", to: "07:00", style: "clock", brightness: 0.25 } };
+const DEFAULT_DISPLAY = { nav: "dots", badges: true, effects: "auto", oledShift: false, dimAfterMin: 0, dimLevel: 0.5, followPcSleep: false, night: { mode: "off", from: "22:30", to: "07:00", style: "clock", brightness: 0.25 } };
 import { createPromptCard } from "./widgets/ai.js";
 import { createBridge } from "./bridge.js";
 import { createStore } from "./store.js";

@@ -106,6 +106,7 @@ export function renderLook(root, { state, h, change, flash, layout }) {
     h("h3", { text: "Display" }),
     h("div", { class: "grid2" },
       field("Page navigation", sel("navStyle", [["dots", "Dots"], ["bar", "Page names along the bottom"], ["side-left", "Side bar, left"], ["side-right", "Side bar, right"], ["none", "Hidden (swipe only)"]], d.nav ?? "dots", (v) => dset("nav", v))),
+      field("Glass and blur", sel("effects", [["auto", "Automatic (lighter on slower phones)"], ["full", "Always on"], ["lite", "Off: solid cards, faster"]], d.effects ?? "auto", (v) => dset("effects", v))),
       field("Dim after no touch (min, 0 = never)", h("input", { type: "number", id: "dimAfter", min: 0, max: 240, value: d.dimAfterMin ?? 0, onchange: (e) => dset("dimAfterMin", Number(e.target.value) || 0) })),
     ),
     h("label", { class: "check" }, h("input", { type: "checkbox", id: "navBadges", checked: d.badges !== false, onchange: (e) => dset("badges", e.target.checked) }), "Badges on page navigation"),

@@ -104,6 +104,7 @@ export function createDisplay({ body = document.body, store, onNeedsChange = () 
       display = next;
       body.dataset.nav = display.nav;
       body.dataset.badges = display.badges ? "1" : "0";
+      body.dataset.lite = liteEffects(display.effects, typeof navigator === "undefined" ? {} : navigator) ? "1" : "";
       shift();
       update();
       if (changed) onNeedsChange();
@@ -116,4 +117,18 @@ export function createDisplay({ body = document.body, store, onNeedsChange = () 
       update();
     },
   };
+}
+
+/**
+ * Should the panel drop frosted glass (backdrop blur) for solid cards?
+ * "auto" turns it off on phones that report little memory or few cores —
+ * blur over a live page is the most expensive thing a WebView draws. Pure.
+ */
+export function liteEffects(mode, nav = {}) {
+  if (mode === "lite") return true;
+  if (mode === "full") return false;
+  const android = /Android/i.test(nav.userAgent ?? "");
+  const lowMem = Number.isFinite(nav.deviceMemory) && nav.deviceMemory <= 3;
+  const fewCores = Number.isFinite(nav.hardwareConcurrency) && nav.hardwareConcurrency <= 4;
+  return android && (lowMem || fewCores);
 }
