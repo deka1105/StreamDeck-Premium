@@ -9,6 +9,7 @@
 // app bundle — never from the network (PLAN D1).
 
 import { useCallback, useEffect, useRef } from "react";
+import { allowRotation, holdPortrait } from "./orientation";
 import { AppState, StyleSheet, View } from "react-native";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import * as Battery from "expo-battery";
@@ -153,6 +154,13 @@ export function PanelScreen({
     }
     return () => void generation.current++; // stops the current loop
   }, [startLoop, send]);
+
+  // The panel is a desk display: it may turn to landscape while it's open;
+  // leaving it puts the rest of the app back upright.
+  useEffect(() => {
+    allowRotation();
+    return () => holdPortrait();
+  }, []);
 
   // Development only: let a deep link click something in the page, so a
   // headless simulator can be driven from scripts (see devLink.ts).
