@@ -342,3 +342,20 @@ body[data-preset="desk"] .ov-card[aria-current="page"] { border-color: rgba(255,
 @media (prefers-reduced-motion: reduce) {
   body[data-preset="desk"]::after { transition: none; }
 }
+
+/* ---- waiting-for-you card: the one warm thing on the screen ------------- */
+body[data-preset="desk"] .w:has(> .w-alerts[data-on="1"]) {
+  background: linear-gradient(180deg, rgba(242, 169, 59, 0.16), rgba(242, 169, 59, 0.05));
+  border-color: rgba(242, 169, 59, 0.38);
+}
+body[data-preset="desk"] .w-alerts[data-on="1"] { box-shadow: none; }
+body[data-preset="desk"] .w-alerts .al-title { font: 400 12px var(--mono); }
+body[data-preset="desk"] .al-allow { background: var(--accent); color: #1a1206; border-color: transparent; }
+body[data-preset="desk"] .w-meta { font-family: var(--mono); color: var(--ink-faint); }
+body[data-preset="desk"] .pr-badge.w-meta { color: var(--accent); }
+body[data-preset="desk"] .sess-row { padding: 8px 2px; gap: 12px; }
+body[data-preset="desk"] .sess-row[data-state="permission"],
+body[data-preset="desk"] .sess-row[data-state="input"],
+body[data-preset="desk"] .sess-row[data-state="question"] { background: rgba(242, 169, 59, 0.08); border-radius: 10px; padding-left: 8px; padding-right: 8px; }
+body[data-preset="desk"] .sess-row[data-state="input"] .sess-state { color: var(--accent); }
+body[data-preset="desk"] .pr-temps small { color: var(--ink-faint); font-family: var(--mono); }

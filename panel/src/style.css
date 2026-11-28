@@ -992,3 +992,27 @@ body[data-font="mono"] .w-title { letter-spacing: 0; }
 .bl-sl { display: grid; grid-template-columns: 64px 1fr 44px; align-items: center; gap: 6px; font-size: 11px; color: var(--ink-dim); }
 .bl-sl b { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; }
 @container (max-width: 330px) { .bl-modes { grid-template-columns: repeat(3, 1fr); } }
+
+/* --- shared: title rows with a quiet meta, line icons, session orbs --- */
+.w-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.w-head .w-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.w-meta { font-size: clamp(10px, 4cqmin, 12px); white-space: nowrap; flex: none; }
+.ico { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: -0.2em; color: var(--ink-dim); }
+.ico.ok { color: var(--success); }
+.ico.bad { color: var(--danger); }
+.ico.need { color: var(--accent); }
+.sess-orb { width: 24px; height: 24px; flex: none; color: var(--ink); }
+.sess-row[data-state="permission"] .sess-orb, .sess-row[data-state="input"] .sess-orb, .sess-row[data-state="question"] .sess-orb { color: var(--accent); }
+.sess-row[data-state="idle"] .sess-orb, .sess-row[data-state="finished"] .sess-orb { color: var(--ink-dim); }
+.pr-row > span:first-child { display: inline-flex; }
+/* Waiting-for-you card */
+.w-alerts .al-title { display: inline-flex; align-items: center; gap: 6px; }
+.al-led { width: 6px; height: 6px; border-radius: 3px; background: var(--ink-faint); }
+.w-alerts[data-on="1"] .al-led { background: var(--accent); }
+.w-alerts[data-on="1"] .al-title { color: var(--accent); }
+.al-proj { font-weight: 600; font-size: clamp(14px, 7cqmin, 20px); margin-top: 2px; }
+.al-msg { font-size: clamp(11px, 4.5cqmin, 13px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.al-actions { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 8px; }
+.al-more { margin-left: auto; font-size: 11px; }
+.w-alerts .list { display: none; }
+@container (min-height: 220px) { .w-alerts .list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; } .al-actions { margin-top: 10px; } }
