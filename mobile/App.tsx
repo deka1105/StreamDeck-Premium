@@ -29,7 +29,7 @@ import type { HostStatus } from "./src/rpc";
 import { HostsSheet } from "./src/HostsSheet";
 import { VolumeSheet } from "./src/VolumeSheet";
 import { ImportProfileSheet } from "./src/ImportProfileSheet";
-import { loadCols, loadProfiles, saveCols, saveProfiles, type ProfilesState } from "./src/deckStorage";
+import { loadCols, loadHomeView, loadProfiles, saveCols, saveHomeView, saveProfiles, type HomeView, type ProfilesState } from "./src/deckStorage";
 import {
   DEFAULT_COLS,
   MAX_COLS,
@@ -124,10 +124,19 @@ export default function App() {
   useEffect(() => {
     // loadPairings never rejects, but belt-and-braces: the UI shows a spinner
     // until this resolves, so failing to set state at all would hang the launch.
-    loadPairings()
+    // The home view loads first (it never rejects), so the deck screen mounts
+    // already knowing what to open to.
+    loadHomeView()
+      .then(setHomeView)
+      .then(() => loadPairings())
       .then(setHosts)
       .catch(() => setHosts({ pairings: [], activeKid: null }));
   }, []);
+
+  const changeHomeView = (v: HomeView) => {
+    setHomeView(v);
+    saveHomeView(v).catch(() => {});
+  };
 
   if (hosts === "loading") {
     return (
