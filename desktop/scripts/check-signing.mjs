@@ -14,6 +14,11 @@
 // Never prints secret values — only whether each one is present.
 
 import { execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
+
+// Same credential lookup the notarize hook uses (env first, then this machine's key).
+const credSource = createRequire(import.meta.url)("../build/apple-creds.cjs").loadAppleCreds();
+if (credSource && credSource !== "env") console.log(`Notarization credentials: from ${credSource} (key file stays local, values not shown)`);
 
 const strict = process.argv.includes("--strict");
 

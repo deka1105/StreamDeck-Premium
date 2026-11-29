@@ -34,6 +34,7 @@ function signingAuthority(appPath) {
 
 exports.default = async function notarizing(context) {
   if (context.electronPlatformName !== "darwin") return;
+  require("./apple-creds.cjs").loadAppleCreds();
 
   const appName = context.packager.appInfo.productFilename;
   const appPath = `${context.appOutDir}/${appName}.app`;
