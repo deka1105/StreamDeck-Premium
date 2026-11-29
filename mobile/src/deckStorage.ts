@@ -47,6 +47,23 @@ export async function saveCols(cols: number): Promise<void> {
   await AsyncStorage.setItem(COLS_KEY, String(Math.max(MIN_COLS, Math.min(cols, MAX_COLS))));
 }
 
+/** What the app opens to: the classic tile deck or the panel. Device-wide. */
+export type HomeView = "deck" | "panel";
+const HOME_VIEW_KEY = "streamphonedeck.homeView";
+
+/** Never rejects: any storage failure falls back to the deck. */
+export async function loadHomeView(): Promise<HomeView> {
+  try {
+    return (await AsyncStorage.getItem(HOME_VIEW_KEY)) === "panel" ? "panel" : "deck";
+  } catch {
+    return "deck";
+  }
+}
+
+export async function saveHomeView(view: HomeView): Promise<void> {
+  await AsyncStorage.setItem(HOME_VIEW_KEY, view);
+}
+
 /** A fresh device: one "Default" profile seeded with the default tiles. */
 export function defaultProfilesState(): ProfilesState {
   const id = newProfileId();
