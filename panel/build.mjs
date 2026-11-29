@@ -67,12 +67,11 @@ export async function buildPanel() {
 </head>
 <body>
 <header>
-  <h1>DeskAssist layout</h1>
+  <h1>DeskAssist <span class="h1-sub">Layout</span></h1>
   <select id="target" aria-label="Device"></select>
   <span id="rev"></span>
   <span class="spacer"></span>
-  <button id="settingsToggle" aria-pressed="false">Settings</button>
-  <button id="previewToggle" aria-pressed="false">Live preview</button>
+  <span class="seg" role="group" aria-label="View"><button id="previewToggle" aria-pressed="false">Preview</button><button id="settingsToggle" aria-pressed="false">Settings</button></span>
   <button id="revert" disabled>Revert</button>
   <button id="save" class="primary" disabled>Save</button>
 </header>
@@ -82,7 +81,7 @@ export async function buildPanel() {
     <div id="canvas"></div>
     <iframe id="previewFrame" title="Live preview" hidden></iframe>
     <div id="settingsView" hidden></div>
-    <p class="hint">Drag a widget to move it, drag its corner to resize. Delete removes the selected widget. ⌘/Ctrl-S saves.</p>
+    <p class="hint keys-hint">Drag to move <span class="sep">·</span> drag a corner to resize <span class="sep">·</span> <kbd>⌫</kbd> removes the selected widget <span class="sep">·</span> <kbd>⌘</kbd><kbd>S</kbd> saves</p>
   </section>
   <aside class="right"><h2>Add a widget</h2><div id="palette"></div><h2 style="margin-top:20px">Selected widget</h2><div id="inspector"></div></aside>
 </main>
