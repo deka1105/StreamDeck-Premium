@@ -47,7 +47,7 @@
 <script>if (/Mac/.test(navigator.platform)) document.documentElement.dataset.vibrancy = "1";</script>
 
 <h1>Pair a phone</h1>
-<div class="sub">Scan this with the streamPhoneDeck app. The connection is end-to-end encrypted to this Mac.</div>
+<div class="sub">Scan this with DeskAssist on your phone. The connection is end-to-end encrypted to this computer.</div>
 
 <div class="card">
   <div id="live"></div>
@@ -131,7 +131,7 @@
     const status = $("status");
     if (status && mine && mine.activated) {
       status.className = "status paired";
-      status.innerHTML = '<span class="dot"></span>Paired ✓';
+      status.innerHTML = '<span class="dot"></span>Paired';
     }
 
     const list = $("deviceList");

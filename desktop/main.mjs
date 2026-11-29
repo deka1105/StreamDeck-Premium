@@ -24,7 +24,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const SMOKE = !!process.env.SMOKE;
 const dryRun = ["1", "true", "yes"].includes((process.env.DECK_DRY_RUN ?? "").toLowerCase());
 
-app.setName("streamPhoneDeck");
+app.setName("streamPhoneDeck"); // internal name: keeps existing users' settings folder. Shown name is DeskAssist.
 
 // Test/dev overrides, so a second copy can run beside an installed one:
 //   DECK_USER_DATA  separate data dir (also a separate single-instance lock)
@@ -59,7 +59,7 @@ function createPairWindow() {
     height: 680,
     resizable: false,
     fullscreenable: false,
-    title: "streamPhoneDeck — Pair a phone",
+    title: "DeskAssist — Pair a phone",
     ...deskWindowLook(),
     webPreferences: {
       preload: join(__dirname, "preload.cjs"),
@@ -168,7 +168,7 @@ function createAppsWindow() {
     height: 640,
     resizable: false,
     fullscreenable: false,
-    title: "streamPhoneDeck — Allowed apps",
+    title: "DeskAssist — Allowed apps",
     ...deskWindowLook(),
     webPreferences: { preload: join(__dirname, "preload.cjs"), contextIsolation: true, sandbox: true },
   });
@@ -256,7 +256,7 @@ function buildTrayMenu() {
       checked: app.getLoginItemSettings().openAtLogin,
       click: (item) => app.setLoginItemSettings({ openAtLogin: item.checked }),
     },
-    { label: "Quit streamPhoneDeck", click: () => app.quit() },
+    { label: "Quit DeskAssist", click: () => app.quit() },
   ]);
 }
 
@@ -292,9 +292,9 @@ app.whenReady().then(async () => {
   host.server.on("error", (err) => {
     const msg =
       err.code === "EADDRINUSE"
-        ? `Port ${host.port} is already in use. Is another copy of streamPhoneDeck running?`
+        ? `Port ${host.port} is already in use. Is another copy of DeskAssist running?`
         : `Could not start the host: ${err.message}`;
-    dialog.showErrorBox("streamPhoneDeck", msg);
+    dialog.showErrorBox("DeskAssist", msg);
     app.quit();
   });
   await host.listen();
@@ -349,7 +349,7 @@ app.whenReady().then(async () => {
   const icon = nativeImage.createFromPath(join(__dirname, "assets", "trayTemplate.png"));
   if (process.platform === "darwin" && !icon.isEmpty()) icon.setTemplateImage(true);
   tray = new Tray(icon.isEmpty() ? nativeImage.createEmpty() : icon);
-  tray.setToolTip("streamPhoneDeck host");
+  tray.setToolTip("DeskAssist");
   tray.setContextMenu(buildTrayMenu());
   if (process.argv.includes("--editor")) createEditorWindow();
 
