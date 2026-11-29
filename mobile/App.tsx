@@ -95,6 +95,8 @@ export default function App() {
   const [hosts, setHosts] = useState<PairingsState | "loading">("loading");
   // True while "Pair another computer" is open on top of an existing pairing.
   const [addingHost, setAddingHost] = useState(false);
+  // What the app opens to (deck or panel); chosen in the deck's edit mode.
+  const [homeView, setHomeView] = useState<HomeView>("deck");
   // Development deep links (src/devLink.ts; no-op in release builds).
   const [devView, setDevView] = useState<{ view: "deck" | "panel"; n: number } | null>(null);
   const hostsRef = useRef(hosts);
@@ -160,7 +162,9 @@ export default function App() {
       {active && !addingHost ? (
         <DeckScreen
           key={`${active.kid}:${devView?.n ?? 0}`}
-          initialView={devView?.view}
+          initialView={devView?.view ?? homeView}
+          homeView={homeView}
+          onChangeHomeView={changeHomeView}
           pairing={active}
           hosts={hosts.pairings}
           activeKid={hosts.activeKid}
@@ -411,7 +415,11 @@ function DeckScreen({
   onRemoveHost,
   onAddHost,
   initialView,
+  homeView,
+  onChangeHomeView,
 }: {
+  homeView: HomeView;
+  onChangeHomeView: (v: HomeView) => void;
   pairing: Pairing;
   hosts: Pairing[];
   activeKid: string | null;
@@ -1267,6 +1275,23 @@ function DeckScreen({
           {COL_OPTIONS.map((c) => (
             <Pressable key={c} onPress={() => changeCols(c)} style={[styles.delayChip, cols === c && styles.delayChipActive]}>
               <Text style={[styles.delayChipText, cols === c && styles.delayChipTextActive]}>{c} wide</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+
+      {editing && (
+        <View style={styles.colsRow} accessibilityRole="radiogroup" accessibilityLabel="Opens to">
+          <Text style={styles.delayLabel}>Opens to</Text>
+          {([["deck", "Deck"], ["panel", "Panel"]] as const).map(([v, label]) => (
+            <Pressable
+              key={v}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: homeView === v }}
+              onPress={() => { selectFeedback(); onChangeHomeView(v); }}
+              style={[styles.delayChip, homeView === v && styles.delayChipActive]}
+            >
+              <Text style={[styles.delayChipText, homeView === v && styles.delayChipTextActive]}>{label}</Text>
             </Pressable>
           ))}
         </View>
