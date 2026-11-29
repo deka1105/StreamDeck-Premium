@@ -6,6 +6,11 @@
 import { COLS, ROWS, clampBox, overlaps } from "../src/grid.js";
 import { renderSettings, renderLook } from "./settings.js";
 
+// Small line icons for the editor's own controls (our own paths).
+const svg = (d) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICON_UP = svg('<path d="M12 19V5M6 11l6-6 6 6"/>');
+const ICON_DOWN = svg('<path d="M12 5v14M6 13l6 6 6-6"/>');
+
 const $ = (sel, root = document) => root.querySelector(sel);
 const h = (tag, attrs = {}, ...kids) => {
   const el = document.createElement(tag);
@@ -13,6 +18,7 @@ const h = (tag, attrs = {}, ...kids) => {
     if (v === undefined || v === null || v === false) continue;
     if (k === "class") el.className = v;
     else if (k === "text") el.textContent = v;
+    else if (k === "html") el.innerHTML = v; // only ever our own static icon markup
     else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
     else if (k === "dataset") Object.assign(el.dataset, v);
     else el.setAttribute(k, v === true ? "" : v);
@@ -197,7 +203,10 @@ function renderHeader() {
   for (const id of Object.keys(state.config.devices)) if (!known.has(id)) known.set(id, state.config.devices[id].name || id);
   for (const [id, name] of known) sel.append(h("option", { value: id, text: `${name}${state.config.devices[id] ? "" : " (uses default)"}` }));
   sel.value = state.target;
-  $("#rev").textContent = `rev ${state.rev}${dirty() ? " · unsaved changes" : ""}`;
+  // Saved / unsaved, said plainly; the revision stays available on hover.
+  $("#rev").textContent = dirty() ? "Unsaved changes" : "Saved";
+  $("#rev").dataset.dirty = dirty() ? "1" : "";
+  $("#rev").title = `Revision ${state.rev}`;
   $("#save").disabled = !dirty();
   $("#revert").disabled = !dirty();
   $("#previewToggle").setAttribute("aria-pressed", state.preview ? "true" : "false");
@@ -233,8 +242,8 @@ function renderPages() {
         h("button", { class: "page-name", text: p.name, onclick: () => change(() => ((state.pageId = p.id), (state.selected = null))) }),
         p.id === l.home ? h("span", { class: "tag", title: "Home page", text: "home" }) : null,
         p.hidden ? h("span", { class: "tag dim", text: "hidden" }) : null,
-        h("button", { class: "icon", title: "Move up", "aria-label": `Move ${p.name} up`, text: "↑", onclick: () => change(() => movePage(p.id, -1)) }),
-        h("button", { class: "icon", title: "Move down", "aria-label": `Move ${p.name} down`, text: "↓", onclick: () => change(() => movePage(p.id, 1)) }),
+        h("button", { class: "icon", title: "Move up", "aria-label": `Move ${p.name} up`, html: ICON_UP, onclick: () => change(() => movePage(p.id, -1)) }),
+        h("button", { class: "icon", title: "Move down", "aria-label": `Move ${p.name} down`, html: ICON_DOWN, onclick: () => change(() => movePage(p.id, 1)) }),
       ),
     );
   }
@@ -264,7 +273,7 @@ function renderPages() {
   });
   box.append(
     list,
-    h("div", { class: "row" }, h("button", { class: "btn", id: "addPage", text: "+ Blank page", onclick: () => change(() => addPage()) }), h("button", { class: "btn", text: "Import…", onclick: () => importInput.click() })),
+    h("div", { class: "row" }, h("button", { class: "btn", id: "addPage", text: "New page", onclick: () => change(() => addPage()) }), h("button", { class: "btn", text: "Import…", onclick: () => importInput.click() })),
     tplSelect,
     importInput,
   );
