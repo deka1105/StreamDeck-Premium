@@ -120,3 +120,4 @@ body[data-look="minimal"] .ctl, body[data-look="minimal"] .float { backdrop-filt
 .dl-ico, .sl-ico { line-height: 0; }
 .dl-ico .ov-ico, .sl-ico .ov-ico { width: 16px; height: 16px; }
 .fl-center .ov-ico { width: 14px; height: 14px; }
+.dl-center.art .dl-ico .ov-ico { display: none; }
