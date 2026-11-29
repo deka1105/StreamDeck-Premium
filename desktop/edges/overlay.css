@@ -114,3 +114,6 @@ body[data-look="minimal"] .ctl, body[data-look="minimal"] .float { backdrop-filt
 .sl-fill { background: linear-gradient(0deg, color-mix(in srgb, var(--accent) 80%, transparent), var(--accent)); }
 .app-ico { font-weight: 500; background: linear-gradient(150deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.06)); }
 .ctl, .float, .launcher { transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s; }
+.ov-ico { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; display: block; }
+.dl-ico .ov-ico, .sl-ico .ov-ico { margin: 0 auto; }
+.tr-more { font-weight: 500; }

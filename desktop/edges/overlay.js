@@ -23,7 +23,17 @@ let overControl = false;
 let floating = info.floating ?? [];
 
 const LABEL = { volume: "Volume", brightness: "Brightness", appearance: "Appearance", output: "Output", timer: "Timer", music: "Music", keyboard: "Keyboard light" };
-const ICON = { volume: "🔊", brightness: "☀︎", appearance: "◐", output: "🎧", timer: "⏱", music: "♫", keyboard: "⌨︎" };
+// Line icons (our own paths), drawn in the control's text colour.
+const ico = (d) => `<svg class="ov-ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  volume: ico('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/>'),
+  brightness: ico('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+  appearance: ico('<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/>'),
+  output: ico('<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>'),
+  timer: ico('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/>'),
+  music: ico('<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>'),
+  keyboard: ico('<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>'),
+};
 
 function applyStyle() {
   const s = cfg.style ?? {};
