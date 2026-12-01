@@ -17,13 +17,13 @@
           "NSAllowsLocalNetworking": true
         }
       },
-      "buildNumber": "13"
+      "buildNumber": "16"
     },
     "android": {
       "package": "com.dekisuki05.deskassist",
       "versionCode": 5,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0B0B0E",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"

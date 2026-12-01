@@ -11,7 +11,6 @@ import {
   AccessibilityInfo,
   Animated,
   Easing,
-  LayoutAnimation,
   Platform,
   Pressable,
   UIManager,
@@ -61,14 +60,11 @@ export function useReduceMotion(): boolean {
  * Animate the next layout change (view switches, tiles added/removed, pills
  * appearing). Call immediately before the state update that changes layout.
  */
-export function animateLayout(reduced = false) {
-  if (reduced) return;
-  LayoutAnimation.configureNext({
-    duration: 240,
-    create: { type: "easeInEaseOut", property: "opacity" },
-    update: { type: "spring", springDamping: 0.85 },
-    delete: { type: "easeInEaseOut", property: "opacity", duration: 120 },
-  });
+export function animateLayout(_reduced = false) {
+  // Deliberately a no-op. Under the New Architecture, a LayoutAnimation still
+  // ticking while a Modal unmounts (tile editor → Save) crashed the app in
+  // RCTMountingManager (EXC_BAD_ACCESS from UIManager::animationTick) during
+  // App Review on iOS 27.2.1, 1 Dec 2026. Layout changes now apply instantly.
 }
 
 /* ------------------------------------------------------------------ */
