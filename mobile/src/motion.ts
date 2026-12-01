@@ -11,7 +11,6 @@ import {
   AccessibilityInfo,
   Animated,
   Easing,
-  LayoutAnimation,
   Platform,
   Pressable,
   UIManager,
